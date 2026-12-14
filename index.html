@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isateljén</title>
+<meta name="claude:search" content="Ett svenskt ordspel i webbläsaren där en isbjörn hugger isskulpturer. Spelaren byter ut ett markerat ord i en mening mot en ovanligare synonym innan tiden tar slut; ju ovanligare ord, desto finare skulptur, från snöboll till norrsken. Två rundor med fem meningar var, en på svenska och en på engelska, plus en provrunda utan klocka och topplistor där spelarna skriver sitt namn. Det finns också sex bonusrundor, tre på svenska och tre på engelska, med egna topplistor. Timer, ledtrådar, svitbonus, stjärnor för toppord och poäng mot en arktisk julscen med stuga, granar och snöfall i mörkblått och guld. Synonymspel, ordlek, vokabulärquiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+Pro:wght@400;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--midnight:#0D1B2A;--glacier:#4289A8;--gold:#C9A962;--stone:#6B7B8C;--snow:#F8FAFB;--deep:#1A3A4A;--fjord:#7BA7C4;--gl:#A3C8DA;--goldl:#D4BC82;--ink:var(--midnight);--muted:var(--stone)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--midnight);color:var(--ink);font:16px/1.55 'Source Sans Pro','Segoe UI',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:12px max(16px,3vw) 24px;display:flex;flex-direction:column;gap:12px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--snow);flex-wrap:wrap}
+h1{font:500 clamp(34px,6vw,48px)/1.05 'Cormorant Garamond',Garamond,serif;margin:0;color:var(--snow)}
+.meta{display:flex;gap:10px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.meta span{background:var(--deep);border-radius:999px;padding:6px 14px}
+.meta #sco,.meta #str{color:var(--goldl)}
+.meta span:empty{display:none}
+.stage{position:relative;border-radius:8px;overflow:hidden;height:clamp(220px,min(38vh,50vw),400px);background:var(--deep)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bub{position:absolute;top:5%;left:3%;width:max-content;max-width:min(46%,300px);background:var(--snow);color:var(--ink);border-radius:8px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;border-left:3px solid var(--gold)}
+.bub::after{content:"";position:absolute;left:var(--tx,44px);bottom:-12px;border:8px solid transparent;border-top:12px solid var(--snow);border-bottom:0}
+#sc{transform-box:fill-box;transform-origin:50% 100%}
+#sc.cut{animation:carve .6s cubic-bezier(.3,1.6,.5,1)}
+#sc.wob{animation:wob .12s linear 5}
+@keyframes carve{from{transform:scale(.6);opacity:0}}
+@keyframes wob{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+#bob{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+#arm{transform-box:fill-box;transform-origin:8% 96%}
+.carving #arm{animation:chop .2s ease-in-out 3}
+@keyframes chop{50%{transform:rotate(16deg)}}
+.chip{transform-box:fill-box;transform-origin:center;animation:fly .75s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(220deg);opacity:0}}
+.flake{animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,-30px)}to{transform:translate(-40px,430px)}}
+.aur{transform-box:fill-box;transform-origin:50% 0;animation:wave 9s ease-in-out infinite alternate}
+.aur2{transform-box:fill-box;transform-origin:50% 0;animation:wave2 12s ease-in-out infinite alternate}
+.curtain rect{animation:flicker 3.4s ease-in-out infinite alternate}
+.curtain rect:nth-child(2n){animation-duration:4.6s;animation-delay:-1.5s}
+.curtain rect:nth-child(3n){animation-duration:2.8s;animation-delay:-.8s}
+@keyframes wave{0%{transform:translateX(-40px) scaleY(.85);opacity:.75}50%{opacity:1}100%{transform:translateX(40px) scaleY(1.25);opacity:.8}}
+@keyframes wave2{0%{transform:translateX(50px) scaleY(1.1);opacity:.5}100%{transform:translateX(-50px) scaleY(.85);opacity:.95}}
+@keyframes flicker{0%{opacity:.15}100%{opacity:.9}}
+.bulb{animation:twinkle 1.6s ease-in-out infinite alternate}
+.glowl{animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.35}}
+.smoke{animation:smoke 5s ease-in-out infinite;opacity:0}
+@keyframes smoke{20%{opacity:.6}100%{opacity:0;transform:translate(-14px,-30px)}}
+@keyframes shim{to{opacity:.3}}
+#coffee{opacity:0;transition:opacity .8s}
+#coffee.on{opacity:1}
+.steam{animation:steam 2.6s ease-in-out infinite;opacity:0}
+@keyframes steam{40%{opacity:.85}100%{opacity:0;transform:translateY(-12px)}}
+.card{background:var(--snow);border-radius:8px;padding:18px clamp(16px,3vw,28px) 20px;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;top:0;height:5px;background:var(--glacier);width:100%;transition:width .1s linear}
+.bar.low{background:var(--gold)}
+.task{font-weight:600;font-size:14px;color:var(--muted);margin:4px 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sent{font:400 clamp(20px,3.2vw,27px)/1.7 'Libre Baskerville',Georgia,serif;margin:6px 0 4px}
+.slot{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 4px}
+.slot small{font:600 13px/1 'Source Sans Pro',sans-serif;color:var(--muted);text-decoration:line-through;margin-bottom:2px}
+#ans{font:400 clamp(20px,3.2vw,27px)/1.25 'Libre Baskerville',Georgia,serif;width:8.5em;max-width:60vw;border:0;border-bottom:2px solid var(--midnight);background:#fff;border-radius:6px 6px 0 0;padding:2px 8px;color:var(--ink);text-align:center}
+#ans:focus{outline:3px solid var(--glacier);outline-offset:2px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{min-height:1.6em;font-weight:600;color:var(--muted);margin:6px 0 10px}
+.msg.bad{color:var(--midnight);background:rgba(201,169,98,.16);border-left:3px solid var(--gold);padding:4px 10px;border-radius:0 6px 6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:600 16px/1 'Source Sans Pro',sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--midnight);background:#fff;color:var(--ink);cursor:pointer}
+button.go{background:var(--glacier);border-color:var(--glacier);color:#fff}
+button.go:hover{background:#37769a}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.big{font:700 clamp(26px,4.4vw,38px)/1.1 'Libre Baskerville',Georgia,serif;margin:4px 0}
+.pts{color:var(--glacier)}
+.star{color:var(--gold)}
+.bd{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--muted);margin:4px 0 2px}
+.bd b{color:var(--ink);font-weight:700}
+.bd .sv b{color:#a8873f}
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0}
+.ladder div{background:rgba(66,137,168,.08);border-radius:8px;padding:6px 4px;text-align:center;font-weight:600;font-size:13px;line-height:1.25;color:var(--muted)}
+.ladder div b{display:block;color:var(--ink);font-size:13px;overflow-wrap:anywhere}
+.ladder .on{background:var(--gold);color:var(--midnight)}.ladder .on b{color:var(--midnight)}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:14px 0}
+.minis figure{margin:0;background:rgba(66,137,168,.08);border-radius:8px;padding:6px;text-align:center;font-size:13px;font-weight:600;line-height:1.25}
+.minis svg{width:100%;height:auto;display:block}
+.minis i{display:block;font-style:normal;color:var(--muted);overflow-wrap:break-word}
+h2{font:700 20px/1.2 'Libre Baskerville',Georgia,serif;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--midnight)}
+details{border-bottom:1px solid #e0e0e0;padding:10px 0}
+details:last-of-type{border-bottom:0}
+summary{cursor:pointer;font-weight:600;margin-left:18px;line-height:1.4;display:list-item}
+summary s{color:var(--muted)}
+summary small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.words{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin:10px 0 2px 18px;font-size:15px}
+.words b{font-weight:600;color:var(--glacier)}
+.words mark{background:var(--goldl);color:var(--midnight);border-radius:4px;padding:0 4px}
+p{margin:6px 0;max-width:62ch}
+@media(max-width:560px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}.bub{font-size:13px;max-width:58%;padding:8px 11px}.words{grid-template-columns:minmax(0,1fr);gap:2px}.words b{margin-top:8px}}
+@media(max-width:420px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.ladder div b{overflow-wrap:normal}}
+@media(prefers-reduced-motion:reduce){#sc.cut,#sc.wob,.shake,#bob,.carving #arm,.chip,.flake,.aur,.aur2,.curtain rect,.steam,.bulb,.glowl,.smoke{animation:none}.smoke{opacity:.4}.chip{display:none}.flake{display:none}.bar{transition:none}}
+.bub{transform-origin:var(--tx,44px) 110%}
+.bub.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.rh{font-weight:700;color:var(--glacier);margin:16px 0 0;display:flex;justify-content:space-between;max-width:none}
+.rh span{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.bub.pop{animation:none}}
+.lb{margin:8px 0 4px}
+.lb table{width:100%;border-collapse:collapse;font-size:15px}
+.lb th{text-align:left;font-size:13px;color:var(--muted);border-bottom:2px solid var(--midnight);padding:6px 8px}
+.lb td{padding:7px 8px;border-bottom:1px solid #e0e0e0;vertical-align:middle}
+.lb tr:last-child td{border-bottom:0}
+.lb tr.me td{background:rgba(201,169,98,.18);font-weight:700}
+.lb td.n{width:2.4em;color:var(--muted)}
+.lb td.p,.lb th.p{text-align:right;white-space:nowrap}
+.lb td.p{font-weight:700}
+.lb .x{min-height:34px;padding:0 10px;font-size:14px}
+.lbm{color:var(--muted)}
+#pn{font:16px 'Source Sans Pro',sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--midnight);border-radius:8px;flex:1 1 220px;background:#fff;color:var(--ink)}
+#pn:focus{outline:3px solid var(--glacier);outline-offset:2px}
+.offer{background:rgba(66,137,168,.08);border-radius:8px;padding:14px 16px;margin:18px 0 6px}
+@media(max-width:560px){.lb table{font-size:14px}.lb td,.lb th{padding:6px 4px}}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;min-height:86px;padding:12px 16px;border-radius:10px;border:1.5px solid var(--gl);background:var(--snow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg stroke='%234289A8' stroke-width='1.3' stroke-linecap='round' fill='none' opacity='.28'%3E%3Cpath d='M16 6v18M8.2 10.5l15.6 9M8.2 19.5l15.6-9M13 7.5l3 3 3-3M13 22.5l3-3 3 3'/%3E%3Cpath d='M48 38v12M42.8 41l10.4 6M42.8 47l10.4-6'/%3E%3Ccircle cx='50' cy='14' r='1.4'/%3E%3Ccircle cx='12' cy='50' r='1.2'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:600 17px/1.2 'Source Sans Pro',sans-serif;transition:transform .15s,border-color .15s,background-color .15s}
+.menu button svg{width:22px;height:22px;color:var(--glacier);margin-bottom:2px}
+.menu button span{display:flex;flex-direction:column;gap:3px}
+.menu button small{font:400 13px/1.3 'Source Sans Pro',sans-serif;color:var(--muted)}
+.menu button:hover{transform:translateY(-2px);border-color:var(--glacier);background-color:#fff}
+.menu .start{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:96px;padding:16px 22px;border:1.5px solid var(--gold);color:var(--snow);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg stroke='%23F8FAFB' stroke-width='1.3' stroke-linecap='round' fill='none' opacity='.22'%3E%3Cpath d='M16 6v18M8.2 10.5l15.6 9M8.2 19.5l15.6-9M13 7.5l3 3 3-3M13 22.5l3-3 3 3'/%3E%3Cpath d='M48 38v12M42.8 41l10.4 6M42.8 47l10.4-6'/%3E%3Ccircle cx='50' cy='14' r='1.4'/%3E%3Ccircle cx='12' cy='50' r='1.2'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(135deg,#0D1B2A 0%,#1A3A4A 55%,#4289A8 100%);font:700 clamp(21px,3vw,27px)/1.15 'Libre Baskerville',Georgia,serif}
+.menu .start svg{width:36px;height:36px;color:var(--gold);margin:0;flex:none}
+.menu .start span{display:flex;flex-direction:column;gap:4px}
+.menu .start small{font:400 14px/1.3 'Source Sans Pro',sans-serif;color:var(--gl)}
+.menu .start .arr{margin-left:auto;width:28px;height:28px;color:var(--goldl);transition:transform .15s}
+.menu .start:hover{background-color:transparent;border-color:var(--goldl)}
+.menu .start:hover .arr{transform:translateX(4px)}
+@media(max-width:560px){.menu{grid-template-columns:minmax(0,1fr)}.menu button:not(.start){flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:60px}.menu button:not(.start) svg{margin:0;flex:none}.menu button:not(.start) span{display:flex;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.menu button,.menu .start .arr{transition:none}.menu button:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D1B2A"/><stop offset=".55" stop-color="#1A3A4A"/><stop offset="1" stop-color="#4289A8"/></linearGradient>
+<linearGradient id="aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ee8a8" stop-opacity="0"/><stop offset=".35" stop-color="#3ee8a8" stop-opacity=".8"/><stop offset=".7" stop-color="#46d3e6" stop-opacity=".7"/><stop offset="1" stop-color="#46d3e6" stop-opacity="0"/></linearGradient><linearGradient id="aur2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b7bff" stop-opacity="0"/><stop offset=".5" stop-color="#b48cff" stop-opacity=".55"/><stop offset="1" stop-color="#3ee8a8" stop-opacity="0"/></linearGradient><linearGradient id="aurv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ee8a8" stop-opacity="0"/><stop offset=".6" stop-color="#3ee8a8" stop-opacity=".45"/><stop offset="1" stop-color="#3ee8a8" stop-opacity="0"/></linearGradient>
+<linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8fa8"/><stop offset="1" stop-color="#3f6f88"/></linearGradient>
+<radialGradient id="iceR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dcebf2"/><stop offset="1" stop-color="#7BA7C4"/></radialGradient>
+<linearGradient id="iceL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#A3C8DA"/></linearGradient>
+<linearGradient id="iceD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3C8DA"/><stop offset="1" stop-color="#7BA7C4"/></linearGradient>
+<linearGradient id="crys" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#A3C8DA"/><stop offset="1" stop-color="#4289A8"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#D4BC82" stop-opacity=".5"/><stop offset="1" stop-color="#D4BC82" stop-opacity="0"/></radialGradient>
+<linearGradient id="fur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3f7fa"/><stop offset="1" stop-color="#d3e0ea"/></linearGradient>
+</defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Isateljén</h1>
+  <div class="meta"><span id="rnd">Mening 1 av 5</span><span id="str"></span><span id="sco">0 p</span></div>
+</header>
+
+<div class="stage">
+<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Isbjörnen Isak med guldhalsband står vid sin isskulptur under norrskenet, med en snöig stuga, julgranar, lyktor och paket">
+  <rect x="-600" y="-600" width="2000" height="1000" fill="#0D1B2A"/><rect x="-600" y="0" width="2000" height="400" fill="url(#sky)"/>
+  <g fill="#fff"><circle cx="90" cy="40" r="1.6"/><circle cx="260" cy="70" r="1.2"/><circle cx="420" cy="30" r="1.8"/><circle cx="610" cy="55" r="1.3"/><circle cx="730" cy="25" r="1.6"/><circle cx="520" cy="95" r="1"/><circle cx="160" cy="110" r="1"/><circle cx="350" cy="18" r="1.1"/><circle cx="680" cy="110" r="1"/></g>
+  <path class="aur" d="M-600 140 C-400 60 -200 150 -20 120 C120 40 260 150 420 80 S680 40 820 100 S1200 60 1400 110 L1400 150 C1200 110 980 150 820 140 C680 90 560 150 420 120 S120 90 -20 160 S-400 100 -600 180Z" fill="url(#aur)"/>
+  <path class="aur" style="animation-delay:-3s" d="M-20 70 C160 20 300 100 470 50 S700 10 820 50 L820 70 C700 40 560 90 460 75 S160 50 -20 95Z" fill="url(#aur)" opacity=".7"/>
+  <path class="aur2" d="M-600 60 C-380 10 -160 90 60 40 C240 0 400 80 600 30 S1000 0 1400 50 L1400 78 C1000 30 800 70 600 62 C400 110 240 30 60 72 C-160 120 -380 40 -600 92Z" fill="url(#aur2)"/>
+  <g class="curtain" fill="url(#aurv)"><rect x="120" y="40" width="14" height="90" rx="7"/><rect x="200" y="30" width="10" height="110" rx="5"/><rect x="330" y="50" width="16" height="80" rx="8"/><rect x="470" y="20" width="12" height="100" rx="6"/><rect x="560" y="40" width="10" height="90" rx="5"/><rect x="690" y="30" width="14" height="95" rx="7"/></g>
+  <path d="M-600 280 L-520 230 L-430 260 L-330 200 L-240 255 L-150 215 L-20 290 L60 220 L110 250 L190 175 L260 240 L330 205 L420 265 L500 190 L580 245 L660 200 L740 250 L820 215 L900 255 L990 205 L1080 250 L1180 210 L1280 260 L1400 230 L1400 400 L-600 400Z" fill="url(#mtn)" opacity=".75"/>
+  <path d="M190 175 L172 192 L184 190 L192 198 L202 188 L212 194Z M500 190 L484 206 L496 203 L503 211 L512 202 L520 207Z M660 200 L646 213 L657 211 L664 217 L672 210 L679 214Z" fill="#dce9f0"/>
+  <path d="M-600 290 C-400 250 -200 300 -20 300 C80 240 180 250 280 280 S460 230 560 260 S720 230 820 270 S1100 240 1400 280 L1400 400 L-600 400Z" fill="#A3C8DA"/>
+    <!-- cabin -->
+  <g transform="translate(670,262)">
+    <ellipse cx="46" cy="58" rx="62" ry="7" fill="#0D1B2A" opacity=".15"/>
+    <rect x="0" y="0" width="92" height="56" fill="#6b4a33"/>
+    <g stroke="#5a3d2a" stroke-width="2"><line x1="0" y1="12" x2="92" y2="12"/><line x1="0" y1="24" x2="92" y2="24"/><line x1="0" y1="36" x2="92" y2="36"/><line x1="0" y1="48" x2="92" y2="48"/></g>
+    <rect x="62" y="0" width="30" height="56" fill="#0D1B2A" opacity=".12"/>
+    <path d="M-10 2 L46 -34 L102 2Z" fill="#1A3A4A"/>
+    <rect x="68" y="-36" width="11" height="22" fill="#6b4a33"/><rect x="66" y="-40" width="15" height="6" rx="2" fill="#F8FAFB"/>
+    <path class="smoke" d="M74 -44 C66 -56 82 -62 74 -74 C68 -84 80 -90 76 -100" stroke="#dce9f0" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path class="smoke" style="animation-delay:-2.5s" d="M74 -44 C66 -56 82 -62 74 -74 C68 -84 80 -90 76 -100" stroke="#dce9f0" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M-12 4 C4 -6 20 -14 46 -36 C70 -16 88 -6 104 4 C92 0 80 2 70 -2 C60 2 50 -2 40 0 C28 -2 16 2 6 0Z" fill="#F8FAFB"/>
+    <rect x="10" y="16" width="20" height="16" rx="2" fill="#F5D58A"/><path d="M20 16 V32 M10 24 H30" stroke="#6b4a33" stroke-width="2"/>
+    <rect x="38" y="20" width="18" height="36" rx="2" fill="#4a3324"/><circle cx="52" cy="40" r="1.6" fill="#C9A962"/>
+    <circle cx="47" cy="29" r="7" fill="none" stroke="#2D5A5A" stroke-width="4"/><path d="M44 22 L47 25 L50 22 L47 20Z" fill="#C9A962"/>
+    <rect x="64" y="16" width="20" height="16" rx="2" fill="#F5D58A"/><path d="M74 16 V32 M64 24 H84" stroke="#6b4a33" stroke-width="2"/>
+    <path d="M0 6 Q7 4 14 -3 Q21 -8 28 -13 Q35 -18 42 -24 Q49 -28 56 -21 Q64 -15 72 -10 Q79 -5 86 -1 Q93 3 100 6" stroke="#1A3A4A" stroke-width="1" fill="none"/>
+    <g fill="#F5D58A"><circle class="bulb" cx="0" cy="6" r="2.6"/><circle class="bulb" style="animation-delay:-.4s" cx="14" cy="-3" r="2.6" fill="#C9A962"/><circle class="bulb" style="animation-delay:-.8s" cx="28" cy="-13" r="2.6"/><circle class="bulb" style="animation-delay:-1.2s" cx="42" cy="-24" r="2.6" fill="#C9A962"/><circle class="bulb" style="animation-delay:-.2s" cx="56" cy="-21" r="2.6"/><circle class="bulb" style="animation-delay:-.6s" cx="72" cy="-10" r="2.6" fill="#C9A962"/><circle class="bulb" style="animation-delay:-1s" cx="86" cy="-1" r="2.6"/><circle class="bulb" style="animation-delay:-1.4s" cx="100" cy="6" r="2.6" fill="#C9A962"/></g>
+  </g>
+  
+  <path d="M-600 325 C-300 310 -120 335 -20 330 C120 300 260 320 400 315 S650 300 820 320 S1150 310 1400 325 L1400 400 L-600 400Z" fill="#dce9f0"/>
+  <path d="M-600 350 C200 340 500 345 1400 352 L1400 400 L-600 400Z" fill="#F8FAFB"/>
+  <g fill="#dce9f0"><ellipse cx="90" cy="372" rx="30" ry="4"/><ellipse cx="700" cy="380" rx="40" ry="5"/><ellipse cx="420" cy="388" rx="26" ry="3"/></g>
+  <!-- plinth -->
+  <g transform="translate(545,300)">
+    <ellipse cx="6" cy="50" rx="100" ry="10" fill="#0D1B2A" opacity=".18"/>
+    <rect x="-80" y="0" width="160" height="48" rx="6" fill="url(#iceL)"/>
+    <rect x="40" y="0" width="40" height="48" rx="6" fill="url(#iceD)" opacity=".7"/>
+    <path d="M-72 6 H70" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-60 20 L-48 32 M-20 36 L-8 26" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <g id="sc"></g>
+    <g id="chips"></g>
+  </g>
+  <!-- christmas trees and lanterns -->
+  <g transform="translate(-6,360) scale(1.85)"><path d="M0 0 L-24 0 L0 -36 L24 0Z M0 -24 L-19 -24 L0 -54 L19 -24Z M0 -46 L-14 -46 L0 -74 L14 -46Z" fill="#2D5A5A"/><path d="M0 -74 L14 -46 L0 -46Z M0 -54 L19 -24 L0 -24Z M0 -36 L24 0 L0 0Z" fill="#244a4a"/><path d="M-11 -12 Q0 -16 11 -12 M-9 -35 Q0 -39 9 -35 M-6 -57 Q0 -60 6 -57" stroke="#F8FAFB" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-3" y="0" width="6" height="8" fill="#5a3d2a"/><g fill="#C9A962"><circle cx="-13" cy="-6" r="2.6"/><circle cx="10" cy="-28" r="2.6"/><circle cx="-7" cy="-48" r="2.6"/><circle cx="13" cy="-4" r="2.6"/><circle cx="-9" cy="-30" r="2.6"/></g><path class="bulb" d="M0 -82 l2.2 5.5 5.5 2.2 -5.5 2.2 -2.2 5.5 -2.2 -5.5 -5.5 -2.2 5.5 -2.2Z" fill="#F5D58A"/></g>
+  
+  <g transform="translate(212,360)"><rect x="-7" y="-20" width="14" height="18" rx="2" fill="#1A3A4A"/><rect class="glowl" x="-4.5" y="-17" width="9" height="12" fill="#F5D58A"/><path d="M-5 -22 Q0 -29 5 -22" stroke="#1A3A4A" stroke-width="2" fill="none"/></g>
+  <g transform="translate(716,364)"><rect x="-7" y="-20" width="14" height="18" rx="2" fill="#1A3A4A"/><rect class="glowl" style="animation-delay:-1.2s" x="-4.5" y="-17" width="9" height="12" fill="#F5D58A"/><path d="M-5 -22 Q0 -29 5 -22" stroke="#1A3A4A" stroke-width="2" fill="none"/></g>
+  <!-- gifts -->
+  <g transform="translate(652,352)"><ellipse cx="6" cy="2" rx="30" ry="4" fill="#0D1B2A" opacity=".12"/><rect x="-16" y="-22" width="30" height="22" rx="2" fill="#1A3A4A"/><path d="M-1 -22 V0 M-16 -11 H14" stroke="#C9A962" stroke-width="3"/><path d="M-1 -22 C-9 -32 -15 -25 -1 -22 C7 -32 13 -25 -1 -22" stroke="#C9A962" stroke-width="2.5" fill="none"/><rect x="17" y="-14" width="18" height="14" rx="2" fill="#F8FAFB"/><path d="M26 -14 V0 M17 -7 H35" stroke="#4289A8" stroke-width="2.5"/></g>
+  <!-- signpost -->
+  <g transform="translate(118,352)">
+    <ellipse cx="6" cy="2" rx="34" ry="5" fill="#0D1B2A" opacity=".15"/>
+    <rect x="-5" y="-118" width="10" height="120" fill="#F8FAFB"/>
+    <path d="M-5 -100 L5 -110 V-98 L-5 -88Z M-5 -64 L5 -74 V-62 L-5 -52Z M-5 -28 L5 -38 V-26 L-5 -16Z" fill="#C9A962"/>
+    <rect x="1" y="-118" width="4" height="120" fill="#0D1B2A" opacity=".08"/>
+    <circle cx="0" cy="-122" r="8" fill="#C9A962"/><circle cx="-2" cy="-125" r="2.5" fill="#D4BC82"/>
+    <path d="M-84 -102 H74 L90 -89 L74 -76 H-84Z" fill="#8a5a3c"/>
+    <path d="M-84 -79 H76 L74 -76 H-84Z" fill="#6b432b"/>
+    <path d="M-86 -102 C-70 -110 -50 -104 -30 -108 C-10 -112 10 -104 30 -108 C50 -112 64 -104 76 -103 L74 -100 H-86Z" fill="#F8FAFB"/>
+    <text x="-3" y="-84" text-anchor="middle" font-family="'Source Sans Pro','Segoe UI',sans-serif" font-weight="700" font-size="13" fill="#F8FAFB">Stora Gråmunkegränd</text>
+    <g transform="rotate(-3 0 -56)"><rect x="-70" y="-68" width="140" height="20" rx="2" fill="#7a4e33"/><rect x="-70" y="-52" width="140" height="4" fill="#6b432b"/><text x="0" y="-54" text-anchor="middle" font-family="'Source Sans Pro','Segoe UI',sans-serif" font-weight="600" font-size="11" fill="#F8FAFB">Kunden → Tre timmar bort</text></g>
+  </g>
+  <!-- coffee reward -->
+  <g id="coffee" transform="translate(424,352)">
+    <ellipse cx="2" cy="2" rx="26" ry="5" fill="#0D1B2A" opacity=".15"/>
+    <ellipse cx="0" cy="-2" rx="24" ry="6" fill="url(#iceD)"/>
+    <path d="M-15 -34 H15 L11 -4 Q0 2 -11 -4Z" fill="url(#iceL)"/>
+    <path d="M15 -28 C27 -28 27 -12 13 -12" stroke="#A3C8DA" stroke-width="4" fill="none"/>
+    <ellipse cx="0" cy="-34" rx="15" ry="4" fill="#fff"/>
+    <path d="M-5 -35 Q0 -38 5 -35 Q0 -32 -5 -35Z" fill="#D4BC82"/>
+    <path class="steam" d="M-6 -42 C-10 -50 -2 -54 -6 -62" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path class="steam" style="animation-delay:-1.3s" d="M5 -42 C1 -50 9 -54 5 -62" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- bear -->
+  <g transform="translate(292,348) scale(.82)">
+    <ellipse cx="10" cy="4" rx="120" ry="13" fill="#0D1B2A" opacity=".2"/>
+    <g id="bear"><g id="bob">
+    <ellipse cx="-46" cy="-12" rx="36" ry="19" fill="#eef4f9"/>
+    <ellipse cx="50" cy="-12" rx="36" ry="19" fill="#dfe9f2"/>
+    <g fill="#c9d6e2"><circle cx="-60" cy="-8" r="4"/><circle cx="-48" cy="-4" r="4"/><circle cx="-36" cy="-8" r="4"/><circle cx="38" cy="-8" r="4"/><circle cx="50" cy="-4" r="4"/><circle cx="62" cy="-8" r="4"/></g>
+    <ellipse cx="0" cy="-100" rx="90" ry="102" fill="url(#fur)"/>
+    <path d="M40 -190 C95 -160 105 -60 60 -12 C80 -70 75 -140 40 -190Z" fill="#d6e3ee"/>
+    <ellipse cx="-6" cy="-80" rx="52" ry="62" fill="#fff" opacity=".55"/>
+    <ellipse cx="-78" cy="-90" rx="24" ry="52" transform="rotate(14 -78 -90)" fill="#f2f7fb"/>
+    <path d="M-34 -156 Q0 -112 34 -158" stroke="#C9A962" stroke-width="2.5" fill="none"/>
+    <circle cx="0" cy="-118" r="16" fill="#0D1B2A" stroke="#C9A962" stroke-width="3"/>
+    <text x="1.5" y="-110.5" text-anchor="middle" font-family="'Cormorant Garamond',Garamond,Georgia,serif" font-weight="600" font-size="23" fill="#F8FAFB">P</text>
+    <path d="M-6 -130 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2Z" fill="#F8FAFB"/>
+    <g id="arm">
+      <g transform="rotate(-48 70 -130)"><ellipse cx="70" cy="-130" rx="24" ry="58" fill="#e8f0f7"/></g>
+      <g transform="translate(118,-176) rotate(32)">
+        <rect x="-5" y="-6" width="10" height="44" rx="4" fill="#8a5a3c"/>
+        <path d="M-6 -6 L6 -6 L3 -30 L-3 -30Z" fill="#b8c7d3"/>
+        <path d="M-1 -28 L-1 -8" stroke="#fff" stroke-width="1.5"/>
+      </g>
+      <circle cx="112" cy="-168" r="16" fill="#fbfdff"/>
+    </g>
+    <path d="M-62 -184 C-20 -168 30 -168 66 -186 L70 -168 C30 -150 -24 -150 -64 -166Z" fill="#C9A962"/>
+    <path d="M-40 -170 L-56 -110 L-34 -108 L-24 -164Z" fill="#b39352"/>
+    <path d="M-52 -122 L-34 -120" stroke="#D4BC82" stroke-width="2"/>
+    <circle cx="-42" cy="-272" r="17" fill="#f2f7fb"/><circle cx="-42" cy="-272" r="8" fill="#c9d6e2"/>
+    <circle cx="44" cy="-272" r="17" fill="#e4edf5"/><circle cx="44" cy="-272" r="8" fill="#c9d6e2"/>
+    <circle cx="0" cy="-226" r="58" fill="url(#fur)"/>
+    <path d="M30 -276 C66 -258 70 -200 36 -172 C52 -206 52 -246 30 -276Z" fill="#dbe7f1"/>
+    <ellipse cx="16" cy="-204" rx="32" ry="23" fill="#eef4f9"/>
+    <ellipse cx="20" cy="-214" rx="12" ry="8" fill="#0D1B2A"/><ellipse cx="16" cy="-217" rx="4" ry="2" fill="#6B7B8C"/>
+    <path d="M8 -196 Q20 -188 32 -196" stroke="#0D1B2A" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="-16" cy="-240" r="5.5" fill="#0D1B2A"/><circle cx="28" cy="-240" r="5.5" fill="#0D1B2A"/>
+    <circle cx="-14" cy="-242" r="1.8" fill="#fff"/><circle cx="30" cy="-242" r="1.8" fill="#fff"/>
+    <path d="M-24 -254 Q-16 -258 -8 -254 M20 -254 Q28 -258 36 -254" stroke="#b8c7d3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </g></g>
+  </g>
+  <g id="snow" fill="#fff" opacity=".85"></g>
+</svg>
+<div class="bub" id="bub" aria-live="polite">Hej! Jag är Isak. Ge mig ovanliga ord, så hugger jag fina skulpturer.</div>
+</div>
+
+<main class="card" id="card"></main>
+</div>
+
+<script>
+{
+const T=[{n:'Snöboll',p:50,e:'⚪'},{n:'Snögubbe',p:100,e:'⛄'},{n:'Pingvin',p:150,e:'🐧'},{n:'Isvan',p:210,e:'🦢'},{n:'Ispalats',p:270,e:'🏰'},{n:'Norrsken',p:340,e:'🌌'},{n:'Twist',p:80,e:'🌀'}];
+const TIME=30,BONUS=2,STREAK=30,COFFEE=3;
+const R=[
+ {a:'Isak',w:'gick',x:['gled','halkade','åkte','dansade','skuttade','sprang','hoppade','rullade','rusade','smet'],b:'långsamt över isen mot sin ateljé.',k:'Hitta ett ovanligare verb',h:'Verb i dåtid: förflyttade sig till fots, i lugn takt.',
+  t:[['vandrade','promenerade'],['traskade','stegade','klev','knatade','strosade','lunkade','knallade','kröp','segade'],['tassade','tultade','släntrade','masade','lommade','smög','hasade','strövade'],['lufsade','luffade','tågade','vaggade','stapplade','vankade'],['skred','spatserade'],['spankulerade','flanerade']]},
+ {a:'Han var',w:'trött',x:['hungrig','törstig','svettig','frusen','stel','öm','hängig','sur','mätt','yr'],b:'efter den långa promenaden.',k:'Hitta ett ovanligare adjektiv',h:'Adjektiv: utan ork, i behov av vila.',
+  t:[['slut','sömnig'],['sliten','matt','seg','färdig','utmattad','dåsig','trög','gäspig','slö'],['kraftlös','orkeslös','utpumpad','slutkörd','utsliten','däckad','golvad','loj','utkörd','slak','väck'],['utbränd','förbi','urvriden','sömndrucken','vissen','pömsig'],['utarbetad','urlakad'],['medtagen','utschasad','utsjasad']]},
+ {a:'Valrossen',w:'åt',x:['stal','gömde','räknade','snodde','knyckte','kastade','delade','sålde','lånade','luktade'],b:'alla hans fiskar på en sekund.',k:'Hitta ett ovanligare verb',h:'Verb i dåtid: stoppade i sig mat.',
+  t:[['käkade','tog'],['tuggade','svalde','mumsade','smaskade','knaprade'],['slukade','glufsade','konsumerade','sänkte','hävde'],['slök','avnjöt','slafsade','frossade'],['decimerade','utplånade'],['inmundigade','förtärde','spisade']]},
+ {a:'Den lilla pingvinen var',w:'rädd',x:['nyfiken','misstänksam','imponerad','förvånad','chockad','tveksam','arg','sur','avundsjuk','ledsen'],b:'för Isaks vassa mejsel.',k:'Hitta ett ovanligare adjektiv',h:'Adjektiv: känner fruktan eller oro.',
+  t:[['skraj'],['nervös','orolig','skrämd','ängslig','darrig','harig','skakad','darrande'],['skärrad','förskräckt','uppskrämd','skygg','skrajsen','nojig','skärrig'],['panikslagen','bävande','uppjagad'],['skräckfylld','hjärtängslig','förskrämd'],['förfärad','skräckslagen','vettskrämd']]},
+ {a:'Till sist tyckte alla att skulpturen var',w:'fin',x:['spektakulär','unik','speciell','annorlunda','originell','konstnärlig','märkvärdig','enorm','stor','perfekt'],b:'.',k:'Hitta ett ovanligare adjektiv',h:'Adjektiv: vacker, tilltalande att se på.',
+  t:[['snygg','bra'],['vacker','söt','häftig','cool','läcker','tjusig','stilig','härlig','grym','najs','fräck'],['fantastisk','underbar','ljuvlig','elegant','imponerande','otrolig','strålande','magnifik','storslagen'],['förtjusande','bedårande','grann','sirlig','utsökt','ståtlig','enastående','prydlig','praktfull','superb','mästerlig','briljant'],['förtrollande','hänförande','gudomlig','förnämlig','makalös','exceptionell','bländande'],['sublim','betagande']]}
+];
+const E=[
+ {a:'Isak was very',w:'happy',x:['relieved','grateful','excited','impressed','smug','amused','calm','surprised','relaxed','hopeful'],b:'with his new ice palace.',k:'Find a rarer adjective',h:'Adjective: feeling joy or satisfaction.',
+  t:[['glad','pleased'],['cheerful','joyful','content','satisfied','proud','merry'],['delighted','thrilled','chuffed','stoked','tickled'],['overjoyed','gleeful','ecstatic','jolly'],['blissful','exultant','rapturous','buoyant','euphoric'],['elated','jubilant']]},
+ {a:'That night, a',w:'scary',x:['wild','violent','strange','powerful','dark','loud','sudden','massive','fierce','huge'],b:'storm rolled in from the sea.',k:'Find a rarer adjective',h:'Adjective: causing fear.',
+  t:[['frightening','terrifying','terrible','awful'],['spooky','creepy','alarming','horrifying','threatening','dangerous','nasty'],['menacing','chilling','eerie','daunting','dreadful'],['nightmarish','hair-raising','intimidating','harrowing','petrifying'],['bloodcurdling','spine-chilling','unnerving','hellish','fearsome'],['ominous','sinister','foreboding']]},
+ {a:'The storm made Isak really',w:'angry',x:['sad','worried','nervous','stressed','anxious','disappointed','jealous','confused','tired','cold'],b:'.',k:'Find a rarer adjective',h:'Adjective: feeling strong annoyance.',
+  t:[['mad','furious','annoyed','upset'],['cross','irritated','grumpy','frustrated','fuming','raging','steaming','heated'],['enraged','outraged','seething','infuriated','peeved','miffed'],['vexed','irked','aggravated','riled'],['indignant','apoplectic','wrathful','incandescent','choleric','splenetic','ireful'],['incensed','exasperated','livid','irate']]},
+ {a:'The wind was',w:'cold',x:['strong','wild','loud','wet','harsh','fierce','gusty','damp','howling','stormy'],b:'all night long.',k:'Find a rarer adjective',h:'Adjective: having a low temperature.',
+  t:[['chilly','freezing','icy'],['frosty','bitter','biting','nippy','cool','wintry','raw'],['piercing','numbing','bone-chilling','brisk','perishing','penetrating'],['arctic','polar','siberian'],['gelid','algid','hyperborean'],['frigid','glacial']]},
+ {a:'In the morning, the palace was still',w:'perfect',x:['beautiful','gorgeous','stunning','shiny','sparkling','safe','standing','solid','stable','lovely'],b:'.',k:'Find a rarer adjective',h:'Adjective: without any flaw or damage.',
+  t:[['flawless','fine','intact'],['ideal','excellent','spotless','whole','superb','unbroken','undamaged','unharmed'],['faultless','unblemished','unscathed','untouched','splendid'],['exquisite','magnificent','unspoiled','unspoilt','sublime'],['peerless','consummate','matchless','unmarred','unsullied','inviolate'],['immaculate','impeccable','pristine']]}
+];
+const P=[
+ {a:'Isbjörnen var',w:'glad',x:['lättad','tacksam','hoppfull','exalterad','stolt','lugn','förvånad','rörd','avslappnad','harmonisk'],b:'när solen kom fram.',k:'Provrunda: hitta ett ovanligare adjektiv',h:'Adjektiv: känner glädje.',
+  t:[['nöjd','lycklig'],['munter','förtjust','uppspelt','sprallig','pigg','livlig'],['glättig','salig','upprymd','sprudlande'],['uppsluppen','jublande','strålande'],['euforisk','lyrisk','överlycklig'],['förnöjd','extatisk']]},
+ {a:'Isen var väldigt',w:'kall',x:['hal','hård','blank','tjock','tunn','skör','våt','klar','genomskinlig','vit'],b:'i morse.',k:'Provrunda: hitta ett ovanligare adjektiv',h:'Adjektiv: med låg temperatur.',
+  t:[['kylig','frusen'],['frostig','sval','isande','bitande','vinterlig','ruggig'],['rå','snål','minusgradig','nollgradig','isig'],['kulen','bister','ruskig','gnistrande'],['arktisk','sibirisk'],['polar','glacial']]}
+];
+const BS=[
+ {a:'Isak blev',w:'arg',x:['ledsen','besviken','förvånad','chockad','stressad','nervös','trött','sårad','svartsjuk','orolig'],b:'när någon trampade på skulpturen.',k:'Bonus: hitta ett ovanligare adjektiv',h:'Adjektiv: upprörd och irriterad.',
+  t:[['sur','irriterad','upprörd'],['förbannad','ilsken','tjurig','grinig','rasande','sne','skitsur','heltokig','galen','tokig','retad'],['uppretad','putt','stött','purken','fräsig','uppjagad','vild','vresig','muttrig'],['harmsen','ettrig','bitsk','ilsk','uppbragt','stingslig','lättretad'],['förtörnad','indignerad','förbittrad','förgrymmad','kolerisk'],['ursinnig','vred']]},
+ {a:'Pingvinen tyckte att skulpturen såg',w:'konstig',x:['rolig','ful','annorlunda','spännande','ny','liten','sned','sorglig','farlig','söt'],b:'ut.',k:'Bonus: hitta ett ovanligare adjektiv',h:'Adjektiv: inte som vanligt, svår att förstå sig på.',
+  t:[['märklig','udda','underlig'],['skum','knasig','tokig','lustig','galen','knäpp','flippad'],['mystisk','bisarr','absurd','skruvad','suspekt','märkvärdig','främmande'],['säregen','apart','kufisk','excentrisk','surrealistisk','obegriplig'],['kuriös','egenartad'],['besynnerlig','egendomlig','sällsam']]},
+ {a:'Isak',w:'skrattade',x:['log','hånlog','fnös','suckade','stönade','gäspade','flämtade','jublade','applåderade','myste'],b:'åt pingvinens skämt.',k:'Bonus: hitta ett ovanligare verb',h:'Verb i dåtid: gav ifrån sig ljud av glädje.',
+  t:[['garvade','fnissade'],['fnittrade','flinade','asgarvade'],['flabbade','frustade','tjöt','kacklade','hihade','flamsade','tjoade'],['gapflabbade','gnäggade','bubblade','kvittrade'],['kluckade'],['skrockade','kiknade']]},
+ {a:'Det var en',w:'liten',x:['söt','knubbig','rund','ung','gullig','fluffig','rolig','modig','blyg','trött'],b:'pingvin med stora fötter.',k:'Bonus: hitta ett ovanligare adjektiv',h:'Adjektiv: inte stor.',
+  t:[['kort','mini','pluttig'],['småväxt','ynklig','kortvuxen','pyttinuttig'],['kortväxt','pyttig','futtig','kompakt','spinkig'],['diminutiv','liliputisk'],['oansenlig','spenslig'],['mikroskopisk','minimal','späd','nätt']]},
+ {a:'Isak var',w:'snabb',x:['skicklig','duktig','slarvig','försiktig','noggrann','klumpig','stark','bra','säker','kreativ'],b:'med mejseln.',k:'Bonus: hitta ett ovanligare adjektiv',h:'Adjektiv: gör något på kort tid.',
+  t:[['kvick','hastig'],['rask','rapp','smidig','vig','vass'],['effektiv','flyhänt','pigg','blixtrande','snärtig','fartfylld','ilande'],['behändig','kvickfingrad','händig','fingerflink'],['expeditiv'],['flink','fingerfärdig']]}
+];
+const BE=[
+ {a:'Isak felt',w:'tired',x:['sad','bored','hungry','sore','cold','sick','dizzy','lazy','grumpy','stiff'],b:'after a long day of carving.',k:'Bonus: find a rarer adjective',h:'Adjective: needing rest or sleep.',
+  t:[['sleepy','exhausted'],['drained','worn','beat','spent','drowsy','knackered','run-down','rundown'],['shattered','bushed','pooped','zonked','wiped','frazzled'],['depleted','jaded','listless','sapped','lethargic'],['enervated','torpid','languid'],['fatigued','weary']]},
+ {a:'The walrus told a',w:'funny',x:['strange','dirty','clever','bad','terrible','long','old','cheesy','lame','corny'],b:'joke.',k:'Bonus: find a rarer adjective',h:'Adjective: making people laugh.',
+  t:[['silly','amusing','fun'],['comical','humorous','entertaining','goofy','laughable','absurd','comic','cheeky','ridiculous'],['zany','killer','riotous','uproarious','ludicrous','laugh-out-loud'],['droll','rib-tickling','ribtickling','farcical','jokey','gut-busting'],['waggish','jocular','risible','facetious','mirthful'],['hilarious','hysterical','witty','priceless','side-splitting','sidesplitting']]},
+ {a:'Isak',w:'grabbed',x:['dropped','polished','sharpened','lifted','raised','found','lost','swung','waved','hid'],b:'his chisel.',k:'Bonus: find a rarer verb',h:'Verb, past tense: took hold of quickly.',
+  t:[['took','got'],['grasped','gripped','caught','held','fetched','nabbed'],['plucked','snagged','clenched','scooped','hooked'],['yanked','wrested','clasped'],['commandeered','appropriated'],['snatched','seized','clutched']]},
+ {a:'The ice sculpture looked',w:'strange',x:['ugly','scary','crooked','tilted','wobbly','broken','magical','beautiful','sad','lonely'],b:'in the moonlight.',k:'Bonus: find a rarer adjective',h:'Adjective: unusual or hard to explain.',
+  t:[['weird','odd','unusual'],['curious','bizarre','quirky','funky','freaky','funny','different','creepy','spooky'],['offbeat','outlandish','mysterious','puzzling','unnatural','abnormal'],['eccentric','baffling','perplexing','alien','otherworldly'],['unearthly','anomalous','preternatural'],['peculiar','uncanny','surreal','eerie']]},
+ {a:'Everyone thought Isak was very',w:'clever',x:['creative','skilled','funny','kind','brave','lucky','weird','crazy','strong','handsome'],b:'.',k:'Bonus: find a rarer adjective',h:'Adjective: quick to learn and understand.',
+  t:[['smart','intelligent'],['bright','brilliant','wise','sharp','gifted','talented','quick','witty','genius'],['brainy','savvy','canny','resourceful','quick-witted','knowledgeable'],['insightful','inventive','perceptive'],['sagacious','erudite','perspicacious','cerebral'],['ingenious','astute','shrewd']]}
+];
+const BS2=[
+ {a:'Valrossen var väldigt',w:'lat',x:['trött','sömnig','mätt','tjock','glad','nöjd','sur','långsam','tyst','avslappnad','lugn','hungrig'],b:'hela dagen.',k:'Bonus 2: hitta ett ovanligare adjektiv',h:'Adjektiv: orkar eller vill inte göra något.',
+  t:[['slö','seg','trög'],['loj','bekväm','slapp','passiv','inaktiv','sölig','maklig'],['sävlig','håglös','overksam','oengagerad','slapphänt','dåsig'],['oarbetsam','oföretagsam','dådlös','letargisk'],['indolent','apatisk','flegmatisk'],['lättjefull','arbetsskygg']]},
+ {a:'Pingvinen',w:'sprang',x:['gick','hoppade','halkade','gled','åkte','dansade','kröp','simmade','vaggade','snubblade'],b:'över isen.',k:'Bonus 2: hitta ett ovanligare verb',h:'Verb i dåtid: förflyttade sig snabbt till fots.',
+  t:[['rusade','skyndade','sprintade'],['pilade','joggade','störtade','flög','for','galopperade','hastade'],['kutade','travade','susade','dundrade','stormade','flängde'],['löpte','svischade','skenade','brådskade'],['rände'],['ilade','kilade']]},
+ {a:'Valrossens nya skulptur var',w:'stor',x:['tung','dyr','lång','berömd','fin','ful','vacker','kall','imponerande','glänsande'],b:'.',k:'Bonus 2: hitta ett ovanligare adjektiv',h:'Adjektiv: av betydande storlek.',
+  t:[['enorm','hög'],['gigantisk','massiv','väldig','kolossal','jättelik','mäktig','bred','kraftig'],['pampig','reslig','imposant','monstruös','mastig','bastant','diger','ståtlig'],['mastodontisk','titanisk','högrest'],['omfångsrik','voluminös'],['ofantlig','monumental']]},
+ {a:'Isen var väldigt',w:'blank',x:['hal','kall','vit','tunn','tjock','hård','våt','ren','vacker','ljus'],b:'i solen.',k:'Bonus 2: hitta ett ovanligare adjektiv',h:'Adjektiv: glänser och reflekterar ljus.',
+  t:[['glänsande','skinande'],['glansig','slät','polerad','blänkande','glittrande','lysande','klar','glittrig','glatt'],['kristallklar','speglande','glaserad','glasklar','glimrande','slipad'],['glimmande','strålande','briljant','glasartad'],['opaliserande','iriserande'],['skimrande','gnistrande']]},
+ {a:'Alla tyckte att Isak var en',w:'duktig',x:['berömd','känd','rolig','snäll','flitig','erfaren','kreativ','rik','ung','konstig','framgångsrik','hyllad','firad','prisad','lovande','rutinerad'],b:'skulptör.',k:'Bonus 2: hitta ett ovanligare adjektiv',h:'Adjektiv: är bra på något.',
+  t:[['bra','skicklig'],['begåvad','talangfull','kunnig','grym','fantastisk','superbra','kompetent','proffsig','vass','fenomenal','otrolig','utmärkt','suverän','kanon','prima','imponerande','professionell','toppen'],['framstående','slipad','briljant','enastående','lysande','strålande','högbegåvad','förstklassig','fingerfärdig','händig','kvalificerad','yrkeskunnig'],['beundransvärd','ypperlig','eminent','fulländad','exceptionell','makalös','oslagbar','oöverträffad','utomordentlig','storartad','superb'],['genialisk','genial','habil','sakkunnig'],['mästerlig','virtuos','gudabenådad']]}
+];
+const BE2=[
+ {a:'The penguin was very',w:'nice',x:['quiet','shy','funny','cute','brave','busy','rude','clever','tall','loud'],b:'to Isak.',k:'Bonus 2: find a rarer adjective',h:'Adjective: pleasant and kind towards others.',
+  t:[['kind','friendly','sweet','good'],['lovely','pleasant','polite','warm','generous','thoughtful','helpful','caring','gentle','decent'],['delightful','agreeable','courteous','kind-hearted','warm-hearted','compassionate','welcoming'],['obliging','accommodating','neighborly','neighbourly','genial','cordial','affable'],['benevolent','magnanimous','solicitous','benign'],['gracious','charming','considerate','amiable']]},
+ {a:'Isak',w:'shouted',x:['laughed','whispered','waved','smiled','growled','snapped','sang','pointed','ranted','nodded'],b:'at the walrus.',k:'Bonus 2: find a rarer verb',h:'Verb, past tense: said something very loudly.',
+  t:[['yelled','screamed'],['called','cried','hollered','shrieked','howled','barked','bawled'],['squawked','squealed','boomed','hooted','screeched'],['brayed','squalled','yowled','caterwauled'],['vociferated','clamoured','clamored'],['bellowed','thundered','roared']]},
+ {a:'The new ice palace was',w:'beautiful',x:['huge','shiny','cold','tall','expensive','famous','unique','strange','white','perfect'],b:'.',k:'Bonus 2: find a rarer adjective',h:'Adjective: very pleasing to look at.',
+  t:[['pretty','lovely','nice'],['gorgeous','stunning','attractive','handsome','elegant','wonderful','amazing','fine','charming','impressive'],['splendid','striking','glorious','marvellous','marvelous','graceful','majestic'],['heavenly','enchanting','radiant','picturesque','divine','sublime'],['ravishing','resplendent','pulchritudinous'],['exquisite','breathtaking','magnificent','dazzling']]},
+ {a:'Isak',w:'liked',x:['hated','noticed','saw','touched','polished','sold','photographed','bought','painted','finished'],b:'the new sculpture.',k:'Bonus 2: find a rarer verb',h:'Verb, past tense: found pleasant or good.',
+  t:[['loved','enjoyed'],['admired','appreciated','fancied','dug','valued'],['treasured','prized','savoured','savored','welcomed'],['worshipped','idolized','idolised','esteemed'],['venerated','revered'],['relished','cherished','adored']]},
+ {a:'The penguins were',w:'excited',x:['nervous','worried','curious','happy','impatient','scared','confused','ready','hungry','sleepy'],b:'about the party.',k:'Bonus 2: find a rarer adjective',h:'Adjective: very eager and happy about something.',
+  t:[['thrilled','eager'],['pumped','stoked','enthusiastic','keen','hyped','delighted','psyched','buzzing'],['giddy','overjoyed','animated','jazzed'],['agog','raring','feverish','euphoric'],['rapturous','ebullient','effervescent'],['elated','exhilarated','ecstatic']]}
+];
+const BS3=[
+ {a:'Valrossen var väldigt',w:'rolig',x:['snäll','trevlig','högljudd','pratsam','glad','charmig','larvig','fånig','pinsam','energisk'],b:'på festen.',k:'Bonus 3: hitta ett ovanligare adjektiv',h:'Adjektiv: får andra att skratta.',
+  t:[['kul','skojig','ball','skön','galen','tokig','knasig','busig','härlig','lattjo'],['lustig','flamsig','spexig','sprallig','lekfull','festlig','munter','skämtsam'],['komisk','underhållande','roande','vitsig','fyndig','kvick'],['humoristisk','skojfrisk','uppsluppen','skälmsk','gycklande','sprittande'],['burlesk'],['urkomisk','spirituell','skrattretande','dråplig']]},
+ {a:'Isak',w:'byggde',x:['förstörde','ritade','målade','putsade','sålde','köpte','flyttade','krossade','planerade','visade'],b:'en ny skulptur av is.',k:'Bonus 3: hitta ett ovanligare verb',h:'Verb i dåtid: gjorde något nytt av material.',
+  t:[['gjorde','fixade','snickrade','knåpade'],['skapade','högg','täljde','formade','smidde','tillverkade'],['konstruerade','designade','modellerade','reste'],['uppförde','framställde','komponerade','åstadkom'],['frambringade','kreerade','danade'],['mejslade','skulpterade','formgav','gestaltade']]},
+ {a:'Snön var',w:'mjuk',x:['kall','blöt','djup','vit','kramig','hård','tung','frusen','glittrig','ren'],b:'under tassarna.',k:'Bonus 3: hitta ett ovanligare adjektiv',h:'Adjektiv: ger lätt efter, inte hård.',
+  t:[['fluffig','lös','lätt','gosig'],['luftig','len','pudrig','dunig','fjunig'],['pulvrig','fjäderlätt','mjölig','sviktande'],['fjädrande','porös','puderlik'],['dunlätt'],['sammetslen','silkeslen']]},
+ {a:'Pingvinen',w:'pratade',x:['sjöng','skrattade','viskade','mumlade','tjatade','grät','sov','dansade','åt','ljög'],b:'hela kvällen.',k:'Bonus 3: hitta ett ovanligare verb',h:'Verb i dåtid: sa saker, samtalade.',
+  t:[['snackade','käftade','tjötade','gaggade','berättade','sladdrade'],['babblade','pladdrade','tjattrade','svamlade','snattrade','dillade','kacklade','skvallrade'],['talade','diskuterade','mässade'],['föreläste','predikade','ordade','debatterade','argumenterade','språkade'],['deklamerade','harangerade','filosoferade','resonerade','fabulerade','reciterade'],['konverserade','orerade','samtalade','samspråkade']]},
+ {a:'Isak tyckte att skulpturen var',w:'perfekt',x:['färdig','klar','rätt','korrekt','exakt','stor','vacker','rolig','dyr','kall'],b:'.',k:'Bonus 3: hitta ett ovanligare adjektiv',h:'Adjektiv: utan några fel alls.',
+  t:[['toppen','kanon','perfa','grym','superbra','prima'],['felfri','utmärkt','fantastisk','strålande','suverän','briljant'],['idealisk','fläckfri','klanderfri','enastående','makalös','superb','optimal','klockren'],['utsökt','mästerlig','mönstergill','oöverträffad'],['ofelbar','fullkomlig'],['fulländad','oklanderlig','exemplarisk']]}
+];
+const BE3=[
+ {a:'Isak did a really',w:'good',x:['quick','slow','careful','messy','bad','fast','long','big','weird','funny'],b:'job.',k:'Bonus 3: find a rarer adjective',h:'Adjective: of high quality.',
+  t:[['great','nice','fine'],['excellent','wonderful','fantastic','amazing','awesome','brilliant','terrific','super','cool','lovely','solid','decent','neat','fabulous','incredible'],['superb','outstanding','impressive','splendid','marvellous','marvelous','remarkable','tremendous','phenomenal','ace','cracking','smashing','first-rate'],['admirable','skillful','skilful','magnificent','sterling','superior'],['commendable','praiseworthy','exemplary','laudable'],['stellar','exceptional','masterful','top-notch']]},
+ {a:'The penguin',w:'walked',x:['ran','hopped','slid','danced','skated','swam','crawled','tiptoed','limped','flew'],b:'to the party.',k:'Bonus 3: find a rarer verb',h:'Verb, past tense: moved on foot at a normal pace.',
+  t:[['went','strolled'],['wandered','marched','stepped','hiked','paced','toddled','shuffled','roamed','stomped','trudged'],['strode','plodded','tramped','trekked','padded','rambled','traipsed','lumbered'],['meandered','moseyed','promenaded','sashayed','swaggered'],['perambulated','peregrinated'],['sauntered','ambled','waddled']]},
+ {a:'Isak was',w:'sad',x:['angry','tired','surprised','shocked','worried','cold','confused','embarrassed','quiet','lonely'],b:'when the sculpture melted.',k:'Bonus 3: find a rarer adjective',h:'Adjective: feeling unhappy.',
+  t:[['unhappy','upset'],['down','blue','low','gloomy','miserable','depressed','glum','tearful','crushed','gutted','bummed'],['sorrowful','dejected','downcast','mournful','forlorn','disheartened','woeful','wretched','distraught','morose'],['despondent','inconsolable','desolate','grief-stricken'],['doleful','lugubrious','disconsolate','woebegone'],['heartbroken','devastated','crestfallen','melancholy']]},
+ {a:'The storm was very',w:'strong',x:['scary','loud','cold','long','dark','sudden','wet','big','noisy','dangerous'],b:'that night.',k:'Bonus 3: find a rarer adjective',h:'Adjective: having great force.',
+  t:[['powerful','fierce'],['violent','intense','mighty','severe','heavy','wild','furious','raging','harsh','extreme','rough','brutal'],['forceful','vigorous','savage','turbulent','roaring','howling','formidable','potent'],['unrelenting','overpowering','punishing','merciless'],['cataclysmic','inexorable'],['ferocious','relentless','tempestuous']]},
+ {a:'Everyone thought the party was',w:'fun',x:['loud','long','short','boring','crowded','expensive','strange','quiet','late','fancy'],b:'.',k:'Bonus 3: find a rarer adjective',h:'Adjective: giving enjoyment.',
+  t:[['great','enjoyable','cool'],['entertaining','amusing','lively','pleasant','exciting','awesome','brilliant','fantastic','wonderful','terrific','lovely','epic','wild','fab','rad','lit','sick'],['merry','jolly','cheerful','joyful','upbeat','riotous','hilarious','buzzing','splendid','smashing','happening'],['rollicking','pleasurable','diverting','uproarious'],['convivial','jovial','mirthful'],['delightful','legendary','festive','exhilarating']]}
+];
+const BON={bsv:{list:BS,coll:'bonus-sv',sv:1,name:'Bonus 1 · svenska'},bsv2:{list:BS2,coll:'bonus-sv2',sv:1,name:'Bonus 2 · svenska'},bsv3:{list:BS3,coll:'bonus-sv3',sv:1,name:'Bonus 3 · svenska'},ben:{list:BE,coll:'bonus-en',sv:0,name:'Bonus 1 · engelska'},ben2:{list:BE2,coll:'bonus-en2',sv:0,name:'Bonus 2 · engelska'},ben3:{list:BE3,coll:'bonus-en3',sv:0,name:'Bonus 3 · engelska'}};
+const G=R.concat(E);
+const SAY=['En snöboll. Bra start, men kan vi göra den mer MECE?','En snögubbe, klädd för kundmöte.','En pingvin! Han verkar jobba på något.','En isvan! Elegant värre.','Ett helt ispalats! Det växer år för år.','Norrsken! Det här lyfter vi till styrgruppen. ★','En twist! Passar, men betyder inte riktigt samma sak.'];
+const RANK=[[900,'Snöbollskastare','Intern'],[1800,'Lärling i isen','Analyst'],[2500,'Isskulptör','Associate'],[3200,'Mästerskulptör','Project Leader'],[1e9,'Norrskensmästare','Partner']];
+
+const ART={
+ raw:'<path d="M-48 0 V-104 Q-48 -112 -40 -112 H40 Q48 -112 48 -104 V0Z" fill="url(#iceL)"/><path d="M18 0 V-112 H40 Q48 -112 48 -104 V0Z" fill="url(#iceD)" opacity=".6"/><path d="M-30 -90 L-12 -70 M10 -40 L24 -24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+ melt:'<ellipse cx="0" cy="-4" rx="72" ry="10" fill="#A3C8DA" opacity=".8"/><ellipse cx="-8" cy="-10" rx="18" ry="9" fill="url(#iceR)"/><circle cx="30" cy="-6" r="3" fill="#fff" opacity=".8"/>',
+ // snowball with a faint spreadsheet etched inside
+ 0:'<circle cy="-36" r="36" fill="url(#iceR)"/><g opacity=".5" stroke="#7BA7C4" stroke-width="1.6" fill="none"><rect x="-13" y="-50" width="26" height="26" rx="3"/><path d="M-1 -43 H13 M-1 -37 H13 M-1 -31 H13 M5 -50 V-24"/></g><rect x="-13" y="-50" width="12" height="26" rx="3" fill="#7BA7C4" opacity=".35"/><path d="M-10 -42 L-4 -32 M-4 -42 L-10 -32" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M-20 -58 Q-10 -66 2 -64" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ // snowman with a necktie and a tiny briefcase
+ 1:'<circle cy="-42" r="42" fill="url(#iceR)"/><circle cy="-110" r="30" fill="url(#iceR)"/><circle cy="-158" r="21" fill="url(#iceR)"/><path d="M-4 -138 H4 L3 -132 H-3Z M-3 -132 L3 -132 L6 -100 L0 -92 L-6 -100Z" fill="#4289A8" opacity=".75"/><path d="M-26 -112 L-58 -134 M26 -112 L58 -132" stroke="#7BA7C4" stroke-width="5" stroke-linecap="round"/><rect x="50" y="-130" width="22" height="16" rx="2" fill="url(#iceD)"/><path d="M56 -130 V-134 H66 V-130" stroke="#7BA7C4" stroke-width="2" fill="none"/><circle cx="-7" cy="-162" r="3" fill="#1A3A4A"/><circle cx="8" cy="-162" r="3" fill="#1A3A4A"/><path d="M0 -156 L18 -152 L0 -150Z" fill="#C9A962"/><circle cx="0" cy="-60" r="3" fill="#7BA7C4"/><circle cx="0" cy="-40" r="3" fill="#7BA7C4"/>',
+ // penguin with an ice laptop showing a little dashboard
+ 2:'<ellipse cx="-24" cy="-4" rx="18" ry="7" fill="#7BA7C4"/><ellipse cx="24" cy="-4" rx="18" ry="7" fill="#7BA7C4"/><ellipse cy="-66" rx="42" ry="64" fill="url(#iceR)"/><ellipse cx="5" cy="-58" rx="26" ry="46" fill="#fff" opacity=".75"/><circle cy="-142" r="28" fill="url(#iceR)"/><circle cx="-9" cy="-148" r="3.5" fill="#1A3A4A"/><circle cx="11" cy="-148" r="3.5" fill="#1A3A4A"/><path d="M-6 -138 L16 -134 L-6 -128Z" fill="#4289A8"/><rect x="-27" y="-98" width="54" height="34" rx="3" fill="url(#iceL)" stroke="#7BA7C4" stroke-width="2"/><g fill="#7BA7C4"><rect x="-20" y="-76" width="6" height="7"/><rect x="-11" y="-80" width="6" height="11"/><rect x="-2" y="-84" width="6" height="15"/></g><path d="M8 -74 L13 -80 L17 -77 L22 -88" stroke="#C9A962" stroke-width="2" fill="none"/><path d="M-20 -91 H4" stroke="#A3C8DA" stroke-width="2"/><path d="M-33 -64 H33 L28 -57 H-28Z" fill="url(#iceD)"/><ellipse cx="-38" cy="-70" rx="9" ry="26" transform="rotate(30 -38 -70)" fill="url(#iceD)"/><ellipse cx="38" cy="-70" rx="9" ry="26" transform="rotate(-30 38 -70)" fill="url(#iceD)"/>',
+ // swan whose wing feathers rise like a bar chart
+ 3:'<ellipse cx="0" cy="-6" rx="86" ry="10" fill="url(#iceD)"/><path d="M-78 -36 C-78 -78 -20 -88 34 -66 C64 -54 74 -24 62 -10 C30 2 -56 4 -78 -36Z" fill="url(#iceR)"/><g fill="#fff" opacity=".85"><rect x="-56" y="-62" width="12" height="22" rx="6"/><rect x="-40" y="-72" width="12" height="32" rx="6"/><rect x="-24" y="-82" width="12" height="42" rx="6"/><rect x="-8" y="-94" width="12" height="54" rx="6"/></g><path d="M42 -58 C76 -96 22 -124 42 -160 C52 -178 76 -174 74 -160" stroke="url(#iceL)" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="70" cy="-164" r="13" fill="url(#iceR)"/><path d="M80 -166 L98 -160 L80 -156Z" fill="#4289A8"/><circle cx="68" cy="-168" r="2.5" fill="#1A3A4A"/>',
+ // palace whose towers grow like a growth chart, gold flag on top
+ 4:'<rect x="-88" y="-56" width="176" height="56" fill="url(#iceL)"/><rect x="-88" y="-96" width="34" height="96" fill="url(#iceL)"/><rect x="-46" y="-122" width="34" height="122" fill="url(#iceL)"/><rect x="-4" y="-148" width="34" height="148" fill="url(#iceL)"/><rect x="38" y="-176" width="34" height="176" fill="url(#iceL)"/><g fill="url(#iceD)" opacity=".6"><rect x="-64" y="-96" width="10" height="96"/><rect x="-22" y="-122" width="10" height="122"/><rect x="20" y="-148" width="10" height="148"/><rect x="62" y="-176" width="10" height="176"/></g><path d="M-92 -96 L-71 -116 L-50 -96Z M-50 -122 L-29 -142 L-8 -122Z M-8 -148 L13 -168 L34 -148Z M34 -176 L55 -198 L76 -176Z" fill="url(#iceR)"/><path d="M55 -198 V-216" stroke="#7BA7C4" stroke-width="2"/><path d="M55 -216 L70 -211 L55 -206Z" fill="#C9A962"/><path d="M-14 0 V-26 A14 14 0 0 1 14 -26 V0Z" fill="#4289A8"/><g fill="#7BA7C4"><rect x="-77" y="-80" width="10" height="14" rx="5"/><rect x="-35" y="-104" width="10" height="14" rx="5"/><rect x="7" y="-130" width="10" height="14" rx="5"/><rect x="49" y="-158" width="10" height="14" rx="5"/></g>',
+ // crystal with a faint 2x2 matrix, gold dot top right
+ 5:'<circle cy="-100" r="110" fill="url(#glow)"/><path d="M0 -206 L24 -176 L24 -18 L0 0 L-24 -18 L-24 -176Z" fill="url(#crys)"/><path d="M0 -206 L24 -176 L24 -18 L0 0Z" fill="#4289A8" opacity=".35"/><path d="M-14 -120 V-70 H14 M-14 -95 H14 M0 -120 V-70" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="8" cy="-112" r="3" fill="#C9A962"/><g transform="rotate(-24)"><path d="M-40 -130 L-26 -112 L-26 -10 L-40 0 L-54 -10 L-54 -112Z" fill="url(#crys)"/></g><g transform="rotate(26)"><path d="M42 -150 L58 -130 L58 -10 L42 0 L26 -10 L26 -130Z" fill="url(#crys)"/><path d="M42 -150 L58 -130 L58 -10 L42 0Z" fill="#4289A8" opacity=".35"/></g><path d="M-62 -170 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z M70 -196 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#fff"/><text x="-8" y="30" text-anchor="middle" font-family="Source Sans Pro,sans-serif" font-size="10" font-weight="600" fill="#4289A8" opacity=".75">20261214_ v FINAL</text>',
+ 6:'<path d="M-28 0 C-28 -34 30 -40 30 -74 C30 -108 -30 -112 -30 -146 C-30 -170 6 -182 20 -194" stroke="url(#iceL)" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M-34 -6 C-34 -38 22 -46 22 -78 C22 -110 -38 -116 -38 -148" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/><path d="M-20 -6 C-20 -30 38 -40 38 -72" stroke="#7BA7C4" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/><ellipse cx="0" cy="-4" rx="46" ry="8" fill="url(#iceD)"/><circle cx="22" cy="-198" r="11" fill="url(#iceR)"/>'
+};
+
+const $=s=>document.querySelector(s);
+const card=$('#card'),sc=$('#sc'),bub=$('#bub'),bear=$('#bear'),chips=$('#chips'),coffee=$('#coffee');
+const fresh=(mode)=>({mode:mode||'game',i:0,score:0,res:[],streak:0,best:0,stars:0});
+let S=fresh(),timer=null,carveT=null,t0=0,pen=0,hinted=false;
+const list=()=>S.mode==='practice'?P:BON[S.mode]?BON[S.mode].list:G;
+const N=()=>list().length;
+
+// falling snow
+$('#snow').innerHTML=Array.from({length:44},(_,i)=>'<circle class="flake" cx="'+(-560+i*44+(i%3)*19)+'" cy="0" r="'+(1.2+(i%3)*.7)+'" style="animation-duration:'+(7+(i*37)%6)+'s;animation-delay:-'+((i*1.7)%8).toFixed(1)+'s"/>').join('');
+
+const norm=s=>s.normalize('NFC').toLowerCase().trim().replace(/[.,!?;:"'”]/g,'');
+const look=(r,w)=>{const k=r.t.findIndex(l=>l.includes(w));return k>=0?k:(r.x&&r.x.includes(w)?6:-1)};
+function dist(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function guess(r,w){if(w.length<3)return null;let best=null;for(const l of r.t.concat([r.x||[]]))for(const x of l){const v=dist(w,x);if(v<=(x.length>=9?2:1)&&(!best||v<best[1]))best=[x,v]}return best&&best[0]}
+const top=r=>r.t[5][0];
+const svg=$('.stage svg'),stage=$('.stage'),apt=svg.createSVGPoint();
+function placeBub(){
+ const m=svg.getScreenCTM();if(!m)return;const st=stage.getBoundingClientRect();
+ apt.x=262;apt.y=122;const q=apt.matrixTransform(m);const ax=q.x-st.left,ay=q.y-st.top;
+ const w=bub.offsetWidth,h=bub.offsetHeight;
+ const l=Math.max(8,Math.min(ax-w+34,st.width-w-8)),t=Math.max(6,ay-h-14);
+ bub.style.left=l+'px';bub.style.top=t+'px';bub.style.setProperty('--tx',Math.max(12,Math.min(ax-l-8,w-28))+'px');
+}
+const bro=new ResizeObserver(placeBub);bro.observe(stage);
+function say(t,pop){bub.textContent=t;placeBub();if(pop){bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop')}}
+function sculpt(k,cut){sc.innerHTML=k===null?ART.raw:k<0?ART.melt:ART[k];sc.classList.remove('cut','wob');if(cut){void sc.getBBox();sc.classList.add('cut')}}
+function hud(){
+ const i=Math.min(S.i,N()-1);
+ $('#rnd').textContent=S.mode==='practice'?'Provrunda '+(i+1)+' av '+N():S.mode!=='game'?BON[S.mode].name+' · Mening '+(i+1)+' av 5':'Runda '+(i<5?'ett':'två')+' · Mening '+(i%5+1)+' av 5';
+ $('#sco').textContent=S.mode==='practice'?'':S.score+' p';
+ $('#str').textContent=(S.streak>=2?'Svit ×'+S.streak:'')+(S.streak>=2&&S.stars?'  ':'')+(S.stars?'★ '+S.stars:'')}
+function carve(k){
+ clearTimeout(carveT);
+ if(k<0){sculpt(-1,true);return}
+ sculpt(null);sc.classList.add('wob');
+ bear.classList.remove('carving');void bear.getBBox();bear.classList.add('carving');
+ chips.innerHTML=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,d=40+(i%4)*18;return '<path class="chip" d="M'+(Math.cos(a)*20).toFixed(0)+' '+(-60+Math.sin(a)*30).toFixed(0)+' l6 -4 4 6 -6 4Z" fill="'+(i%3?'#fff':'#A3C8DA')+'" style="--x:'+(Math.cos(a)*d).toFixed(0)+'px;--y:'+(Math.sin(a)*d-20).toFixed(0)+'px;animation-delay:'+(i*35)+'ms"/>'}).join('');
+ carveT=setTimeout(()=>{bear.classList.remove('carving');sculpt(k,true)},650);
+}
+function reset(){clearInterval(timer);clearInterval(tipT);clearTimeout(carveT);bear.classList.remove('carving');chips.innerHTML='';sculpt(null)}
+
+const TIPS=['Hej! Jag är Isak, isskulptör.','Byt ut det överstrukna ordet mot ett ovanligare ord som betyder samma sak.','Ju ovanligare ord, desto finare skulptur!','Två rundor: först fem meningar på svenska, sedan fem på engelska.','Snabba svar ger bonus. Ett toppord ger en stjärna.','Passar ordet men ändrar betydelsen lite? Då blir det en Twist.','Vill du öva först? Testa provrundan, den har ingen klocka.'];
+let tipT=null;
+function intro(){
+ S=fresh();reset();hud();coffee.classList.remove('on');$('#rnd').textContent='';$('#sco').textContent='';
+ let n=0;say(TIPS[0],1);tipT=setInterval(()=>{n=(n+1)%TIPS.length;say(TIPS[n],1)},4200);
+ card.innerHTML='<p class="big">Hugg tio skulpturer</p><p>Hitta ett ovanligare ord med samma betydelse. Ju ovanligare ord, desto finare skulptur. Isak förklarar resten.</p><div class="ladder">'+T.slice(0,6).map(t=>'<div><b>'+t.n+'</b>'+t.p+' p</div>').join('')+'</div><p class="lbm">Passar ordet men ändrar betydelsen lite blir det en <b>Twist</b>: 80 p.</p><div class="menu"><button class="start" id="go"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4v28M6 11l24 14M6 25l24-14M14 6l4 4 4-4M14 30l4-4 4 4"/></svg><span>Starta spelet</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button id="pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>Provrunda</span></button><button id="tl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M4.5 20v-6h5v6M9.5 20V8.5h5V20M14.5 20v-8.5h5V20M12 3.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 5.6l2-.3Z"/></svg><span>Topplista</span></button><button id="bo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5c-1.5-3.5-6-3.5-4.5-.5M12 7.5c1.5-3.5 6-3.5 4.5-.5"/></svg><span>Bonusrundor</span></button></div>';
+ $('#pr').onclick=practice;$('#go').onclick=game;$('#tl').onclick=showBoard;if($('#bo'))$('#bo').onclick=bonusPick;$('#go').focus();
+}
+function practice(){S=fresh('practice');coffee.classList.remove('on');say('Provrunda! Ingen klocka. Skriv ett ord och tryck Enter.',1);play()}
+function game(){S=fresh('game');coffee.classList.remove('on');askName('board',()=>roundCard(1))}
+function roundCard(n){
+ reset();hud();
+ say(n===1?'Runda ett, på svenska! Du har 30 sekunder per mening. Det första ord som passar är det jag hugger.':'Runda två, på engelska! Din poäng och din svit följer med.',1);
+ card.innerHTML='<p class="big">Runda '+(n===1?'ett':'två')+' <span class="pts">· '+(n===1?'Svenska':'Engelska')+'</span></p><p>'+(n===1?'Fem meningar. Klockan startar när du trycker på knappen.':'Fem meningar, samma regler.')+'</p><div class="row" style="margin-top:12px"><button class="go" id="nx">Kör!</button></div>';
+ $('#nx').onclick=play;setTimeout(()=>$('#nx')&&$('#nx').focus(),50);
+}
+
+function play(){
+ reset();const r=list()[S.i],pr=S.mode==='practice';pen=0;hinted=false;hud();
+ if(S.mode==='game')say(['Vilket ord ska jag hugga?','Tips: pingvin eller bättre flera gånger i rad ger svitbonus!','Fastnat? Knappen Betydelse är gratis.','Vilket ord ska jag hugga?','Sista svenska meningen!','Ready? Vilket engelskt ord ska jag hugga?','Vilket ord ska jag hugga?','Tips: ett toppord ger en stjärna ★','Vilket ord ska jag hugga?','Last one!'][S.i]);else if(!pr)say(S.i===4?'Sista bonusmeningen!':'Vilket ord ska jag hugga?');
+ card.innerHTML=(pr?'':'<div class="bar" id="bar"></div>')+'<div class="task"><span>'+r.k+'</span><span id="sec">'+(pr?'Ingen klocka':TIME+' s')+'</span></div>'+
+ '<form id="f" autocomplete="off"><div class="sent">'+r.a+' <span class="slot"><small>'+r.w+'</small><input id="ans" aria-label="Ditt ord i stället för '+r.w+'" autocapitalize="off" spellcheck="false"></span>'+(r.b==='.'?'.':' '+r.b)+'</div>'+
+ '<div class="msg" id="msg" aria-live="polite"></div><div class="row"><button class="go" type="submit">Hugg!</button><button type="button" id="h1">Betydelse</button><button type="button" id="h2">Första bokstaven'+(pr?'':' (−10 p)')+'</button><button type="button" id="skip">Hoppa över</button></div></form>';
+ const ans=$('#ans'),msg=$('#msg');ans.focus();
+ $('#f').onsubmit=e=>{e.preventDefault();const w=norm(ans.value);if(!w)return;
+  if(/\s/.test(w))return note('Skriv bara ett ord, tack!',1);
+  if(w===r.w)return note('Det är ju samma ord! Hitta ett annat.',1);
+  const k=look(r,w);if(k<0){const g=guess(r,w);
+   if(g){note('Menade du ”'+g+'”? ',1);const b=document.createElement('button');b.type='button';b.textContent='Ja, hugg ”'+g+'”';b.style.marginLeft='8px';b.style.minHeight='36px';b.onclick=()=>{ans.value=g;$('#f').requestSubmit()};msg.appendChild(b);ans.select();return}
+   note('Isak känner inte igen ”'+w+'” här. Prova ett annat ord!',1);ans.select();return}
+  done(k,w)};
+ $('#h1').onclick=()=>note('Betydelse: '+r.h);
+ $('#h2').onclick=e=>{if(hinted)return;hinted=true;pen=pr?0:10;e.target.disabled=true;const w=top(r);say('Okej, vi gör en snabb sanity check.');note('Ett toppord börjar på '+w[0].toUpperCase()+' och har '+w.length+' bokstäver.');ans.focus()};
+ $('#skip').onclick=()=>done(-1,'','skip');
+ function note(s,bad){msg.textContent=s;msg.className='msg'+(bad?' bad':'');if(bad){ans.classList.remove('shake');void ans.offsetWidth;ans.classList.add('shake')}}
+ t0=performance.now();clearInterval(timer);
+ if(pr)return;
+ timer=setInterval(()=>{const left=Math.max(0,TIME-(performance.now()-t0)/1000),b=$('#bar');if(!b)return;
+  b.style.width=(left/TIME*100)+'%';b.classList.toggle('low',left<8);$('#sec').textContent=Math.ceil(left)+' s';
+  if(left<=0)done(-1,'','time')},100);
+}
+
+function done(k,w,why){
+ clearInterval(timer);const r=list()[S.i],pr=S.mode==='practice';
+ const left=pr?0:Math.max(0,Math.ceil(TIME-(performance.now()-t0)/1000));
+ let base=0,tb=0,sb=0,star=false,pts=0,brew=false;
+ if(!pr){
+  S.streak=k>=2&&k<=5?S.streak+1:k===6?S.streak:0;S.best=Math.max(S.best,S.streak);
+  base=k<0?0:T[k].p;tb=k<0?0:left*BONUS;sb=k>=2&&k<=5&&S.streak>=2?STREAK*(S.streak-1):0;star=k===5;
+  if(star)S.stars++;
+  pts=k<0?0:Math.max(0,base+tb+sb-pen);
+  brew=S.streak===COFFEE;if(S.streak>=COFFEE)coffee.classList.add('on');
+ }
+ S.res.push({k,w:w||'',pts,star});S.score+=pts;S.i++;hud();
+ carve(k);
+ say(k<0?(why==='skip'?'Parkerat i backloggen.':'Isen smälte. Vi tar det offline.'):SAY[k]+(brew?' Nu har vi momentum! Kaffe på huset.':''));
+ const better=k<0?top(r):k<5?r.t[k+1][0]:'';
+ const last=S.i>=N(),half=S.mode==='game'&&S.i===5;
+ const label=pr?(last?'Klar med provrundan':'Nästa provmening'):(last?'Se resultatet':half?'Till runda två':'Nästa mening');
+ card.innerHTML='<div class="task"><span>'+(k<0?'Ingen skulptur den här gången':'Du skrev ”'+w+'”')+'</span><span>'+(k<0||pr?'':left+' s kvar')+'</span></div>'+
+ '<p class="big">'+(k<0?'Smält':T[k].n)+(star||(pr&&k===5)?' <span class="star" aria-label="stjärna">★</span>':'')+(pr?'':' <span class="pts">+'+pts+'</span>')+'</p>'+
+ (k<0||pr?'':'<div class="bd"><span>Ord <b>'+base+'</b></span><span>Tidsbonus <b>+'+tb+'</b></span>'+(sb?'<span class="sv">Svit ×'+S.streak+' <b>+'+sb+'</b></span>':'')+(pen?'<span>Ledtråd <b>−'+pen+'</b></span>':'')+'</div>')+
+ '<div class="ladder">'+T.slice(0,6).map((t,i)=>'<div'+(i===k?' class="on"':'')+'><b>'+t.n+'</b>'+t.p+' p</div>').join('')+'</div>'+
+ '<p>'+(k===6?'Passar i meningen, men ändrar betydelsen lite. Ett ord som betyder samma sak: <b>'+r.t[2][0]+'</b> (pingvin).':k===5?'Du hittade ett toppord'+(pr?'!':' och fick en stjärna!'):(k<0?'Ett toppord var ':'Ett ovanligare ord: ')+'<b>'+better+'</b>'+(k<0?'.':' ('+T[k+1].n.toLowerCase()+')'))+'</p>'+
+ (pr?'<p style="color:var(--muted)">I det riktiga spelet får du också tidsbonus och svitbonus.</p>':'')+
+ '<div class="row" style="margin-top:12px"><button class="go" id="nx">'+label+'</button></div>';
+ $('#nx').onclick=pr?(last?practiceEnd:play):(last?(S.mode==='game'?end:endBonus):half?()=>roundCard(2):play);
+ setTimeout(()=>$('#nx')&&$('#nx').focus(),50);
+}
+
+function practiceEnd(){
+ clearTimeout(carveT);bear.classList.remove('carving');$('#rnd').textContent='Provrunda klar';
+ say('Bra jobbat! Nu kör vi på riktigt?',1);
+ card.innerHTML='<p class="big">Provrundan är klar</p><p>Nu vet du hur det funkar. I det riktiga spelet tickar klockan, och du spelar två rundor: först fem meningar på svenska, sedan fem på engelska.</p>'+
+ '<div class="row" style="margin-top:12px"><button id="pr">Provrunda igen</button><button class="go" id="go">Starta spelet</button></div>';
+ $('#pr').onclick=practice;$('#go').onclick=game;$('#go').focus();
+}
+
+function wordsFor(r,x){return '<details><summary>'+r.a+' <s>'+r.w+'</s>'+(r.b==='.'?'.':' '+r.b)+'<small>Ditt ord: '+(x.w?x.w+' ('+T[x.k].n.toLowerCase()+', '+x.pts+' p)':'inget')+'</small></summary><div class="words">'+
+  r.t.map((l,k)=>'<b>'+T[k].n+'</b><span>'+l.map(w=>w===x.w?'<mark>'+w+'</mark>':w).join(', ')+'</span>').reverse().join('')+(r.x?'<b>Twist</b><span>'+r.x.map(w=>w===x.w?'<mark>'+w+'</mark>':w).join(', ')+'</span>':'')+'</div></details>'}
+
+function end(){
+ const rk=RANK.find(x=>S.score<x[0]),rank=rk[1],role=rk[2];hud();$('#rnd').textContent='Klart!';
+ const best=S.res.reduce((a,b)=>b.k>a.k?b:a,S.res[0]);clearTimeout(carveT);bear.classList.remove('carving');sculpt(best.k,true);
+ say('Tack för orden! Du är nu '+rank.toLowerCase()+', eller som vi säger: '+role+'.',1);
+ const em=x=>x.k<0?'💧':T[x.k].e;
+ const share='Isateljén: '+S.score+' p, '+rank+' ('+role+')'+(S.stars?' '+'★'.repeat(S.stars):'')+'\n'+S.res.slice(0,5).map(em).join('')+' '+S.res.slice(5).map(em).join('')+(S.best>=COFFEE?' ☕':'');
+ const r1=S.res.slice(0,5).reduce((a,x)=>a+x.pts,0),r2=S.score-r1;
+ const minis=a=>'<div class="minis">'+a.map(x=>'<figure><svg viewBox="-100 -222 200 232" aria-hidden="true">'+(x.k<0?ART.melt:ART[x.k])+'</svg>'+(x.k<0?'Smält':T[x.k].n)+(x.star?' <span class="star">★</span>':'')+'<i>'+(x.w||'–')+'</i></figure>').join('')+'</div>';
+ const empty={k:-1,w:'',pts:0};
+ card.innerHTML='<p class="big">'+S.score+' poäng'+(S.stars?' <span class="star">'+'★'.repeat(S.stars)+'</span>':'')+'</p><p>Titel: <b>'+rank+'</b> · '+role+'. Längsta svit: <b>'+S.best+'</b>.</p>'+
+ '<p class="rh">Runda ett, svenska <span>'+r1+' p</span></p>'+minis(S.res.slice(0,5))+
+ '<p class="rh">Runda två, engelska <span>'+r2+' p</span></p>'+minis(S.res.slice(5))+
+ '<div class="row"><button class="go" id="cp">Kopiera resultatet</button><button id="ag">Spela igen</button><span id="cpm" class="msg" style="margin:0"></span></div>'+
+ bonusOffer()+'<h2>Topplista · Huvudspelet</h2><p class="lbm" id="lbmsg">Sparar ditt resultat …</p><div class="lb" data-board="board"></div>'+
+ '<h2>Möjliga ord</h2><p class="rh">Runda ett, svenska</p>'+R.map((r,i)=>wordsFor(r,S.res[i]||empty)).join('')+
+ '<p class="rh">Runda två, engelska</p>'+E.map((r,i)=>wordsFor(r,S.res[5+i]||empty)).join('');
+ const d=card.querySelector('details');if(d)d.open=true;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('#cpm').textContent='Kopierat! Klistra in i Teams.'}catch(e){$('#cpm').textContent=share}};
+ $('#ag').onclick=intro;
+ bindOffer();markDone();drawBoards();
+ saveScore('board',{score:S.score,stars:S.stars,streak:S.best,r1,r2,at:Date.now()}).then(st=>{const m=$('#lbmsg');if(m)m.textContent=saveMsg(st)});
+}
+
+
+// shared leaderboards: first completed game per typed name, one board per round
+const BOARDS=Object.assign({board:{title:'Huvudspelet',n:10}},Object.fromEntries(Object.values(BON).map(b=>[b.coll,{title:b.name,n:5}])));
+const collOf=m=>BON[m]?BON[m].coll:'board';
+const rankOf=(sc,n)=>RANK.find(x=>sc<x[0]*n/10);
+let db=null,usr=null,own=false,bErr='';const boards=Object.fromEntries(Object.keys(BOARDS).map(k=>[k,null]));
+const keyOf=n=>(n||'').toLowerCase().normalize('NFC').replace(/[åä]/g,'a').replace(/ö/g,'o').replace(/[éè]/g,'e').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'spelare';
+// Supabase leaderboard, used when the game runs outside claude.ai (e.g. GitHub Pages).
+// Fill in the Project URL and the anon/publishable key (never the secret/service_role key).
+const SB={url:'https://gvhcekpkltcwituwllsb.supabase.co',key:'sb_publishable_biwyXcP3yuQkcfEmZNfZRQ_K0ryRSG6'};
+let sbOn=false;
+const sbHead=()=>Object.assign({apikey:SB.key},SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{});
+async function sbLoad(){
+ try{const r=await fetch(SB.url.replace(/\/$/,'')+'/rest/v1/scores?select=board,key,name,score,stars&order=score.desc&limit=5000',{headers:sbHead()});
+  if(!r.ok)throw new Error(r.status);const rows=await r.json();
+  Object.keys(BOARDS).forEach(coll=>{boards[coll]=rows.filter(x=>x.board===coll).map(x=>({key:String(x.key),name:String(x.name||'Någon').slice(0,24),score:Math.max(0,Math.round(+x.score||0)),stars:Math.max(0,Math.min(10,Math.round(+x.stars||0)))}))});
+  bErr=''}catch(e){bErr='err'}
+ drawBoards();
+}
+function startSB(){
+ if(!SB.url||!SB.key){bErr='off';drawBoards();return}
+ sbOn=true;sbLoad();setInterval(sbLoad,20000);
+}
+async function sbSave(coll,rec){
+ if(!S.name)return 'noname';
+ if(boards[coll]&&boards[coll].some(r=>r.key===keyOf(S.name)))return 'exists';
+ try{const r=await fetch(SB.url.replace(/\/$/,'')+'/rest/v1/scores',{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},sbHead()),
+   body:JSON.stringify({board:coll,key:keyOf(S.name),name:S.name,score:Math.round(rec.score),stars:rec.stars||0,streak:Math.min(10,rec.streak||0)})});
+  if(r.ok){sbLoad();return 'saved'}
+  if(r.status===409)return 'exists';return 'err'}catch(e){return 'err'}
+}
+(async()=>{
+ const c=window.claude;if(!c||!c.use){startSB();return}
+ try{usr=await c.use('user');if(usr)own=(await usr.isOwner())??false}catch(e){}
+ try{db=await c.use('db')}catch(e){}
+ if(!db){startSB();return}
+ const to=setTimeout(()=>{if(Object.values(boards).some(b=>!b)){bErr='slow';drawBoards()}},10000);
+ Object.keys(BOARDS).forEach(coll=>db.collection(coll).orderBy('score','desc').limit(300).onSnapshot(sn=>{
+  boards[coll]=sn.docs.map(d=>{const x=d.data()||{};return{key:d.id,name:String(x.name||'Någon').slice(0,24),score:Math.max(0,Math.round(+x.score||0)),stars:Math.max(0,Math.min(10,Math.round(+x.stars||0)))}});
+  if(Object.values(boards).every(Boolean))clearTimeout(to);drawBoards()},()=>{bErr='err';drawBoards()}));
+})();
+function drawBoards(){
+ document.querySelectorAll('[data-board]').forEach(e=>{
+  const coll=e.dataset.board,bd=boards[coll],n=(BOARDS[coll]||BOARDS.board).n;let h;
+  if(bErr==='off')h='<p class="lbm">Topplistan är inte tillgänglig här.</p>';
+  else if(!bd)h='<p class="lbm">'+(bErr?'Kunde inte ladda topplistan just nu.':'Laddar topplistan …')+'</p>';
+  else if(!bd.length)h='<p class="lbm">Ingen har spelat än. Bli först på listan!</p>';
+  else h='<table><thead><tr><th>#</th><th>Namn</th><th class="p">Poäng</th><th>Titel</th>'+(own?'<th></th>':'')+'</tr></thead><tbody>'+
+   bd.map((r,i)=>'<tr data-i="'+i+'"'+(S.name&&r.key===keyOf(S.name)?' class="me"':'')+'><td class="n">'+(i+1)+'</td><td class="nm"></td><td class="p">'+r.score+(r.stars?' <span class="star">'+'★'.repeat(r.stars)+'</span>':'')+'</td><td>'+rankOf(r.score,n)[2]+'</td>'+(own?'<td><button class="x" data-del="'+i+'">Ta bort</button></td>':'')+'</tr>').join('')+'</tbody></table>';
+  e.innerHTML=h;
+  e.querySelectorAll('tr[data-i]').forEach(tr=>{const r=bd[+tr.dataset.i];if(r)tr.querySelector('.nm').textContent=r.name});
+  e.querySelectorAll('[data-del]').forEach(bt=>bt.onclick=async()=>{
+   if(!bt.dataset.sure){bt.dataset.sure='1';bt.textContent='Säker?';return}
+   bt.disabled=true;try{await db.doc(coll+'/'+bd[+bt.dataset.del].key).delete()}catch(err){bt.textContent='Gick inte'}});
+ });
+}
+async function saveScore(coll,rec){
+ if(sbOn)return sbSave(coll,rec);
+ if(!db)return 'off';if(!S.name)return 'noname';
+ try{const ref=db.doc(coll+'/'+keyOf(S.name));let sn=await ref.get();
+  if(!sn.exists&&sn.metadata&&sn.metadata.fromCache){await new Promise(r=>setTimeout(r,1500));sn=await ref.get()}
+  if(sn.exists)return 'exists';
+  await ref.set(Object.assign({name:S.name},rec));return 'saved'}catch(e){return 'err'}
+}
+const saveMsg=st=>st==='saved'?'Ditt resultat är sparat på topplistan som ”'+S.name+'”.':st==='exists'?'”'+S.name+'” har redan ett resultat här, och bara första spelet räknas. Det här var för skojs skull.':st==='off'?'Topplistan är inte tillgänglig här.':'Kunde inte spara resultatet just nu.';
+function askName(coll,next){
+ reset();$('#rnd').textContent='Vem spelar?';$('#sco').textContent='';$('#str').textContent='';
+ say('Vem är det som spelar? Skriv ditt namn, så hamnar du på topplistan.',1);
+ card.innerHTML='<p class="big">Vem spelar?</p><form id="nf" autocomplete="off"><p><label for="pn">Ditt namn på topplistan</label></p><div class="row"><input id="pn" maxlength="24" placeholder="Till exempel Anna K"><button class="go" type="submit">Fortsätt</button></div><p class="msg" id="nmsg" aria-live="polite"></p></form><p class="lbm">Bara första spelet per namn räknas. Spelar ni på samma dator, skriv var sitt namn.</p>';
+ const pn=$('#pn');if(S.name)pn.value=S.name;pn.focus();pn.oninput=()=>{delete pn.dataset.ok;$('#nmsg').textContent=''};
+ $('#nf').onsubmit=e=>{e.preventDefault();const n=pn.value.replace(/\s+/g,' ').trim().slice(0,24);
+  if(!n){$('#nmsg').textContent='Skriv ett namn först.';return}
+  const hit=boards[coll]&&boards[coll].find(r=>r.key===keyOf(n));
+  if(hit&&!pn.dataset.ok){pn.dataset.ok='1';$('#nmsg').textContent='”'+n+'” har redan ett resultat på den här topplistan ('+hit.score+' p), så det här spelet räknas inte. Tryck Fortsätt igen för att spela ändå, eller byt namn.';return}
+  S.name=n;next()};
+}
+function showBoard(){
+ reset();$('#rnd').textContent='Topplista';$('#sco').textContent='';$('#str').textContent='';
+ say('Här är topplistorna. Bara första spelet räknas!',1);
+ card.innerHTML='<p class="big">Topplistor</p><p class="lbm">Huvudspelet och varje bonusrunda har var sin lista. Bara första spelet per namn räknas.</p>'+
+  Object.keys(BOARDS).map(c=>'<h2>'+BOARDS[c].title+'</h2><div class="lb" data-board="'+c+'"></div>').join('')+
+  '<div class="row" style="margin-top:16px"><button class="go" id="go">Starta spelet</button><button id="bk">Tillbaka</button></div>';
+ $('#go').onclick=game;$('#bk').onclick=intro;drawBoards();
+}
+
+// bonus rounds
+const DONE_KEY='isateljen-klar';
+const markDone=()=>{try{localStorage.setItem(DONE_KEY,'1')}catch(e){}};
+const hasDone=()=>{try{return localStorage.getItem(DONE_KEY)==='1'}catch(e){return false}};
+const bonusOffer=t=>'<div class="offer"><p class="big" style="font-size:clamp(22px,3.4vw,28px)">'+(t||'Vill du spela mer?')+'</p><p>Spela bonusrundorna! Fem nya meningar per runda, och varje runda har sin egen topplista.</p><p class="rh" style="margin-top:8px">Svenska</p><div class="row"><button class="go" data-bonus="bsv">Bonus 1</button><button class="go" data-bonus="bsv2">Bonus 2</button><button class="go" data-bonus="bsv3">Bonus 3</button></div><p class="rh" style="margin-top:12px">Engelska</p><div class="row"><button class="go" data-bonus="ben">Bonus 1</button><button class="go" data-bonus="ben2">Bonus 2</button><button class="go" data-bonus="ben3">Bonus 3</button></div></div>';
+function bindOffer(){document.querySelectorAll('[data-bonus]').forEach(b=>b.onclick=()=>bonus(b.dataset.bonus))}
+function bonus(mode){
+ const name=S.name;S=fresh(mode);S.name=name||'';coffee.classList.remove('on');
+ if(!S.name)askName(collOf(mode),()=>bonusCard(mode));else bonusCard(mode);
+}
+function bonusCard(mode){
+ reset();hud();const sv=BON[mode].sv,coll=collOf(mode);
+ const hit=boards[coll]&&S.name&&boards[coll].find(r=>r.key===keyOf(S.name));
+ say(sv?'Bonusrunda på svenska! Fem nya meningar och en egen topplista.':'Bonus round in English! Fem nya meningar och en egen topplista.',1);
+ card.innerHTML='<p class="big">'+BON[mode].name+'</p><p>Fem nya meningar, samma regler. Den här rundan har en egen topplista.</p>'+
+  (hit?'<p class="msg bad">”'+'</p>':'')+
+  '<div class="row" style="margin-top:12px"><button class="go" id="nx">Kör!</button><button id="bk">Byt namn</button></div>';
+ const m=card.querySelector('.msg.bad');if(m)m.textContent='”'+S.name+'” har redan ett resultat på den här topplistan ('+hit.score+' p), så den här rundan räknas inte.';
+ $('#nx').onclick=play;$('#bk').onclick=()=>askName(coll,()=>bonusCard(mode));setTimeout(()=>$('#nx')&&$('#nx').focus(),50);
+}
+function endBonus(){
+ const L=list(),coll=collOf(S.mode),sv=BON[S.mode].sv,rk=rankOf(S.score,5),rank=rk[1],role=rk[2];
+ hud();$('#rnd').textContent='Bonus klar!';
+ const best=S.res.reduce((a,b)=>b.k>a.k?b:a,S.res[0]);clearTimeout(carveT);bear.classList.remove('carving');sculpt(best.k,true);
+ say('Bonusrundan klar! Du är '+rank.toLowerCase()+', alltså '+role+'.',1);
+ const em=x=>x.k<0?'💧':T[x.k].e;
+ const share='Isateljén, '+BON[S.mode].name+': '+S.score+' p, '+rank+' ('+role+')'+(S.stars?' '+'★'.repeat(S.stars):'')+'\n'+S.res.map(em).join('');
+ const empty={k:-1,w:'',pts:0};
+ card.innerHTML='<p class="big">'+S.score+' poäng'+(S.stars?' <span class="star">'+'★'.repeat(S.stars)+'</span>':'')+'</p><p>'+BON[S.mode].name+'. Titel: <b>'+rank+'</b> · '+role+'. Längsta svit: <b>'+S.best+'</b>.</p>'+
+  '<div class="minis">'+S.res.map(x=>'<figure><svg viewBox="-100 -222 200 232" aria-hidden="true">'+(x.k<0?ART.melt:ART[x.k])+'</svg>'+(x.k<0?'Smält':T[x.k].n)+(x.star?' <span class="star">★</span>':'')+'<i>'+(x.w||'–')+'</i></figure>').join('')+'</div>'+
+  '<div class="row"><button class="go" id="cp">Kopiera resultatet</button><button id="ag">Till startsidan</button><span id="cpm" class="msg" style="margin:0"></span></div>'+
+  bonusOffer('Fler bonusrundor')+'<h2>Topplista · '+BOARDS[coll].title+'</h2><p class="lbm" id="lbmsg">Sparar ditt resultat …</p><div class="lb" data-board="'+coll+'"></div>'+
+  '<h2>Möjliga ord</h2>'+L.map((r,i)=>wordsFor(r,S.res[i]||empty)).join('');
+ const d=card.querySelector('details');if(d)d.open=true;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('#cpm').textContent='Kopierat! Klistra in i Teams.'}catch(e){$('#cpm').textContent=share}};
+ $('#ag').onclick=intro;bindOffer();drawBoards();
+ saveScore(coll,{score:S.score,stars:S.stars,streak:S.best,at:Date.now()}).then(st=>{const m=$('#lbmsg');if(m)m.textContent=saveMsg(st)});
+}
+
+function bonusPick(){
+ reset();const nm=S.name;S=fresh();S.name='';$('#rnd').textContent='Bonusrundor';$('#sco').textContent='';$('#str').textContent='';
+ say('Bonusrundor! Välj svenska eller engelska.',1);
+ card.innerHTML=bonusOffer()+'<div class="row"><button id="bk">Tillbaka</button></div>';bindOffer();$('#bk').onclick=intro;
+}
+
+function start(d){
+ if(d&&['game'].concat(Object.keys(BON)).includes(d.mode)&&Array.isArray(d.res)&&d.res.length&&d.res.length<(d.mode==='game'?10:5)){S=Object.assign(fresh(),d);reset();hud();if(S.streak>=COFFEE)coffee.classList.add('on');say('Välkommen tillbaka! Vi fortsätter.',1);
+  card.innerHTML='<p class="big">'+(S.mode==='game'?'Runda '+(S.i<5?'ett':'två')+', mening '+(S.i%5+1):'Bonus, mening '+(S.i+1))+'</p><div class="row"><button class="go" id="nx">Fortsätt</button></div>';$('#nx').onclick=play;return}
+ intro();
+}
+document.addEventListener('keydown',e=>{const n=$('#nx');if(e.key==='Enter'&&n&&document.activeElement!==n){e.preventDefault();n.click()}});
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+</body>
+</html>
